@@ -1,0 +1,13 @@
+# Studio stores the world separately from synced Luau source.
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxl.auto*
+*.rbxlx.auto*
+
+# Local settings and secrets
+.DS_Store
+.env
+.env.*
+!.env.example
