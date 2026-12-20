@@ -1,6 +1,6 @@
 PLACE ?= IFM.rbxl
 
-.PHONY: build watch studio-diff
+.PHONY: build watch serve studio-diff
 
 build:
 	@mkdir -p build
@@ -9,6 +9,9 @@ build:
 watch:
 	@mkdir -p build
 	rojo build default.project.json -o build/IFM.rbxl --watch
+
+serve:
+	rojo serve live.project.json --address 127.0.0.1 --port 34872
 
 # Run syncback on a copy so a saved place can never overwrite local edits.
 studio-diff:

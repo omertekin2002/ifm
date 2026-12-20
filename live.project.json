@@ -1,0 +1,17 @@
+{
+  "name": "IFM",
+  "emitLegacyScripts": false,
+  "tree": {
+    "$className": "DataModel",
+    "$ignoreUnknownInstances": true,
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "Server": { "$path": "src/Server", "$ignoreUnknownInstances": true }
+    },
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Client": { "$path": "src/Client", "$ignoreUnknownInstances": true },
+      "Shared": { "$path": "src/Shared", "$ignoreUnknownInstances": true }
+    }
+  }
+}
