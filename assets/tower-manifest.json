@@ -1,0 +1,1452 @@
+{
+  "CBRT": {
+    "origin_m": [
+      -12.51,
+      -103.33
+    ],
+    "orientation_check": "The projecting entrance canopy at 8 m is on +Z, toward the boulevard.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          64,
+          98,
+          114
+        ],
+        "reflectance": 0.15,
+        "transparency": 0
+      },
+      "Metal": {
+        "material": "Metal",
+        "color": [
+          130,
+          168,
+          155
+        ],
+        "reflectance": 0.11,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Limestone",
+        "color": [
+          224,
+          211,
+          188
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Bronze": {
+        "material": "Metal",
+        "color": [
+          173,
+          145,
+          100
+        ],
+        "reflectance": 0.12,
+        "transparency": 0
+      },
+      "CrownGlass": {
+        "material": "Glass",
+        "color": [
+          67,
+          135,
+          125
+        ],
+        "reflectance": 0.18,
+        "transparency": 0
+      }
+    },
+    "file": "CBRT.glb",
+    "objects": [
+      {
+        "name": "CBRT_Bronze",
+        "material": "Bronze",
+        "triangles": 1476,
+        "min_m": [
+          -45.5,
+          0.0,
+          -46.5
+        ],
+        "max_m": [
+          45.5,
+          353.89999,
+          46.5
+        ]
+      },
+      {
+        "name": "CBRT_CrownGlass",
+        "material": "CrownGlass",
+        "triangles": 140,
+        "min_m": [
+          -47.45,
+          45.8,
+          -48.7
+        ],
+        "max_m": [
+          47.45,
+          330.0,
+          48.7
+        ]
+      },
+      {
+        "name": "CBRT_Glass",
+        "material": "Glass",
+        "triangles": 252,
+        "min_m": [
+          -46.9,
+          0.0,
+          -48.15
+        ],
+        "max_m": [
+          46.9,
+          285.0,
+          48.15
+        ]
+      },
+      {
+        "name": "CBRT_Metal",
+        "material": "Metal",
+        "triangles": 9644,
+        "min_m": [
+          -47.77,
+          0.0,
+          -49.02
+        ],
+        "max_m": [
+          47.77,
+          330.0448,
+          49.5
+        ]
+      },
+      {
+        "name": "CBRT_Stone",
+        "material": "Stone",
+        "triangles": 6204,
+        "min_m": [
+          -47.95,
+          0.0,
+          -49.2
+        ],
+        "max_m": [
+          47.95,
+          285.0,
+          49.2
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 353.9,
+    "triangles": 17716
+  },
+  "ZiraatA": {
+    "origin_m": [
+      -46.23,
+      107.48
+    ],
+    "orientation_check": "The flat dark service blade with pale ribs is on the −X long face, toward the other tower.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          83,
+          111,
+          136
+        ],
+        "reflectance": 0.21,
+        "transparency": 0
+      },
+      "Spandrel": {
+        "material": "Metal",
+        "color": [
+          57,
+          69,
+          83
+        ],
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Louvers": {
+        "material": "Metal",
+        "color": [
+          183,
+          181,
+          169
+        ],
+        "reflectance": 0.15,
+        "transparency": 0
+      },
+      "Trim": {
+        "material": "Metal",
+        "color": [
+          202,
+          185,
+          152
+        ],
+        "reflectance": 0.13,
+        "transparency": 0
+      }
+    },
+    "file": "ZiraatA.glb",
+    "objects": [
+      {
+        "name": "ZiraatA_Glass",
+        "material": "Glass",
+        "triangles": 2252,
+        "min_m": [
+          -20.85808,
+          0.0,
+          -31.33435
+        ],
+        "max_m": [
+          20.85808,
+          213.39999,
+          31.33435
+        ]
+      },
+      {
+        "name": "ZiraatA_Louvers",
+        "material": "Louvers",
+        "triangles": 9132,
+        "min_m": [
+          -21.78,
+          3.53913,
+          -32.33
+        ],
+        "max_m": [
+          21.78,
+          219.0,
+          32.33
+        ]
+      },
+      {
+        "name": "ZiraatA_Spandrel",
+        "material": "Spandrel",
+        "triangles": 7724,
+        "min_m": [
+          -21.35,
+          0.0,
+          -31.50435
+        ],
+        "max_m": [
+          21.03099,
+          213.40305,
+          31.50435
+        ]
+      },
+      {
+        "name": "ZiraatA_Trim",
+        "material": "Trim",
+        "triangles": 1272,
+        "min_m": [
+          -21.495,
+          0.0,
+          -31.49762
+        ],
+        "max_m": [
+          21.08177,
+          208.81087,
+          31.49762
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 219.0,
+    "triangles": 20380
+  },
+  "ZiraatB": {
+    "origin_m": [
+      -107.63,
+      51.35
+    ],
+    "orientation_check": "The flat dark service blade with pale ribs is on the +X long face, toward the other tower.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          83,
+          111,
+          136
+        ],
+        "reflectance": 0.21,
+        "transparency": 0
+      },
+      "Spandrel": {
+        "material": "Metal",
+        "color": [
+          57,
+          69,
+          83
+        ],
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Louvers": {
+        "material": "Metal",
+        "color": [
+          183,
+          181,
+          169
+        ],
+        "reflectance": 0.15,
+        "transparency": 0
+      },
+      "Trim": {
+        "material": "Metal",
+        "color": [
+          202,
+          185,
+          152
+        ],
+        "reflectance": 0.13,
+        "transparency": 0
+      }
+    },
+    "file": "ZiraatB.glb",
+    "objects": [
+      {
+        "name": "ZiraatB_Glass",
+        "material": "Glass",
+        "triangles": 1964,
+        "min_m": [
+          -20.83908,
+          0.0,
+          -31.30549
+        ],
+        "max_m": [
+          20.83908,
+          187.39999,
+          31.30549
+        ]
+      },
+      {
+        "name": "ZiraatB_Louvers",
+        "material": "Louvers",
+        "triangles": 7956,
+        "min_m": [
+          -21.78,
+          3.585,
+          -32.33
+        ],
+        "max_m": [
+          21.78,
+          193.0,
+          32.33
+        ]
+      },
+      {
+        "name": "ZiraatB_Spandrel",
+        "material": "Spandrel",
+        "triangles": 7172,
+        "min_m": [
+          -21.01199,
+          0.0,
+          -31.47549
+        ],
+        "max_m": [
+          21.35,
+          187.40344,
+          31.47549
+        ]
+      },
+      {
+        "name": "ZiraatB_Trim",
+        "material": "Trim",
+        "triangles": 1088,
+        "min_m": [
+          -20.78476,
+          0.0,
+          -31.04633
+        ],
+        "max_m": [
+          21.495,
+          182.10001,
+          31.04633
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 193.0,
+    "triangles": 18180
+  },
+  "ZiraatPodium": {
+    "origin_m": [
+      -76.93,
+      79.415
+    ],
+    "orientation_check": "The long screen wing parallel to Z is at −X. The shorter wing projects toward +X, with a rooftop skylight near its +X end.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          89,
+          115,
+          134
+        ],
+        "reflectance": 0.17,
+        "transparency": 0
+      },
+      "Frame": {
+        "material": "Metal",
+        "color": [
+          66,
+          71,
+          77
+        ],
+        "reflectance": 0.09,
+        "transparency": 0
+      },
+      "Screen": {
+        "material": "Metal",
+        "color": [
+          139,
+          111,
+          77
+        ],
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Limestone",
+        "color": [
+          214,
+          207,
+          188
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Gold": {
+        "material": "Metal",
+        "color": [
+          220,
+          177,
+          105
+        ],
+        "reflectance": 0.12,
+        "transparency": 0
+      },
+      "Planting": {
+        "material": "Slate",
+        "color": [
+          83,
+          107,
+          66
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      }
+    },
+    "file": "ZiraatPodium.glb",
+    "objects": [
+      {
+        "name": "ZiraatPodium_Frame",
+        "material": "Frame",
+        "triangles": 9436,
+        "min_m": [
+          -53.17,
+          0.0,
+          -49.415
+        ],
+        "max_m": [
+          80.93,
+          35.42,
+          38.585
+        ]
+      },
+      {
+        "name": "ZiraatPodium_Glass",
+        "material": "Glass",
+        "triangles": 288,
+        "min_m": [
+          -50.87,
+          0.0,
+          -47.115
+        ],
+        "max_m": [
+          78.63,
+          36.04,
+          36.285
+        ]
+      },
+      {
+        "name": "ZiraatPodium_Gold",
+        "material": "Gold",
+        "triangles": 14400,
+        "min_m": [
+          -53.59444,
+          14.37523,
+          -49.83944
+        ],
+        "max_m": [
+          81.35443,
+          35.37045,
+          39.00944
+        ]
+      },
+      {
+        "name": "ZiraatPodium_Planting",
+        "material": "Planting",
+        "triangles": 112,
+        "min_m": [
+          -49.495,
+          35.85,
+          -39.915
+        ],
+        "max_m": [
+          77.255,
+          36.04,
+          29.085
+        ]
+      },
+      {
+        "name": "ZiraatPodium_Screen",
+        "material": "Screen",
+        "triangles": 472,
+        "min_m": [
+          -52.99,
+          14.45,
+          -49.235
+        ],
+        "max_m": [
+          80.75,
+          35.3,
+          38.405
+        ]
+      },
+      {
+        "name": "ZiraatPodium_Stone",
+        "material": "Stone",
+        "triangles": 5756,
+        "min_m": [
+          -53.59444,
+          6.5,
+          -49.83944
+        ],
+        "max_m": [
+          81.35443,
+          36.0,
+          39.00944
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 36.04,
+    "triangles": 30464
+  },
+  "VakifA": {
+    "origin_m": [
+      170.5,
+      54.13
+    ],
+    "orientation_check": "The four branching canopy supports are on the +Z side of the base.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          62,
+          99,
+          117
+        ],
+        "reflectance": 0.17,
+        "transparency": 0
+      },
+      "Ribs": {
+        "material": "Metal",
+        "color": [
+          102,
+          131,
+          143
+        ],
+        "reflectance": 0.13,
+        "transparency": 0
+      },
+      "Frame": {
+        "material": "Metal",
+        "color": [
+          51,
+          66,
+          78
+        ],
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "ShadowGlass": {
+        "material": "Glass",
+        "color": [
+          52,
+          84,
+          102
+        ],
+        "reflectance": 0.14,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Granite",
+        "color": [
+          164,
+          164,
+          159
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      }
+    },
+    "file": "VakifA.glb",
+    "objects": [
+      {
+        "name": "VakifA_Frame",
+        "material": "Frame",
+        "triangles": 12012,
+        "min_m": [
+          -26.8,
+          0.0,
+          -31.0
+        ],
+        "max_m": [
+          26.8,
+          220.7,
+          35.0
+        ]
+      },
+      {
+        "name": "VakifA_Glass",
+        "material": "Glass",
+        "triangles": 188,
+        "min_m": [
+          -25.30426,
+          8.0,
+          -25.30426
+        ],
+        "max_m": [
+          25.30426,
+          220.10001,
+          25.30426
+        ]
+      },
+      {
+        "name": "VakifA_Ribs",
+        "material": "Ribs",
+        "triangles": 1980,
+        "min_m": [
+          -25.69139,
+          7.97134,
+          -25.69139
+        ],
+        "max_m": [
+          25.69139,
+          220.96001,
+          25.69139
+        ]
+      },
+      {
+        "name": "VakifA_ShadowGlass",
+        "material": "ShadowGlass",
+        "triangles": 652,
+        "min_m": [
+          -26.0,
+          0.0,
+          -30.5
+        ],
+        "max_m": [
+          26.0,
+          220.10001,
+          30.5
+        ]
+      },
+      {
+        "name": "VakifA_Stone",
+        "material": "Stone",
+        "triangles": 216,
+        "min_m": [
+          -26.5,
+          0.0,
+          -30.7
+        ],
+        "max_m": [
+          26.5,
+          221.3,
+          33.31
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 221.3,
+    "triangles": 15048
+  },
+  "VakifB": {
+    "origin_m": [
+      170.73,
+      -44.86
+    ],
+    "orientation_check": "The four branching canopy supports are on the −Z side of the base.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          62,
+          99,
+          117
+        ],
+        "reflectance": 0.17,
+        "transparency": 0
+      },
+      "Ribs": {
+        "material": "Metal",
+        "color": [
+          102,
+          131,
+          143
+        ],
+        "reflectance": 0.13,
+        "transparency": 0
+      },
+      "Frame": {
+        "material": "Metal",
+        "color": [
+          51,
+          66,
+          78
+        ],
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "ShadowGlass": {
+        "material": "Glass",
+        "color": [
+          52,
+          84,
+          102
+        ],
+        "reflectance": 0.14,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Granite",
+        "color": [
+          164,
+          164,
+          159
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      }
+    },
+    "file": "VakifB.glb",
+    "objects": [
+      {
+        "name": "VakifB_Frame",
+        "material": "Frame",
+        "triangles": 8688,
+        "min_m": [
+          -26.8,
+          0.0,
+          -35.0
+        ],
+        "max_m": [
+          26.8,
+          151.0,
+          31.0
+        ]
+      },
+      {
+        "name": "VakifB_Glass",
+        "material": "Glass",
+        "triangles": 156,
+        "min_m": [
+          -23.83609,
+          8.0,
+          -23.83609
+        ],
+        "max_m": [
+          23.83609,
+          150.39999,
+          23.83609
+        ]
+      },
+      {
+        "name": "VakifB_Ribs",
+        "material": "Ribs",
+        "triangles": 1596,
+        "min_m": [
+          -24.21295,
+          7.96512,
+          -24.21295
+        ],
+        "max_m": [
+          24.21295,
+          151.25999,
+          24.21295
+        ]
+      },
+      {
+        "name": "VakifB_ShadowGlass",
+        "material": "ShadowGlass",
+        "triangles": 524,
+        "min_m": [
+          -26.0,
+          0.0,
+          -30.5
+        ],
+        "max_m": [
+          26.0,
+          150.39999,
+          30.5
+        ]
+      },
+      {
+        "name": "VakifB_Stone",
+        "material": "Stone",
+        "triangles": 216,
+        "min_m": [
+          -26.5,
+          0.0,
+          -33.31
+        ],
+        "max_m": [
+          26.5,
+          151.60001,
+          30.7
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 151.6,
+    "triangles": 11180
+  },
+  "HalkA": {
+    "origin_m": [
+      78.08,
+      96.17
+    ],
+    "orientation_check": "The full-height limestone Taç Kapı and projecting entry are on +Z, facing the motorway.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          67,
+          96,
+          127
+        ],
+        "reflectance": 0.2,
+        "transparency": 0
+      },
+      "Frame": {
+        "material": "Metal",
+        "color": [
+          102,
+          120,
+          137
+        ],
+        "reflectance": 0.11,
+        "transparency": 0
+      },
+      "Recess": {
+        "material": "Glass",
+        "color": [
+          32,
+          55,
+          71
+        ],
+        "reflectance": 0.07,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Limestone",
+        "color": [
+          209,
+          194,
+          173
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Garden": {
+        "material": "Slate",
+        "color": [
+          71,
+          106,
+          73
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Lattice": {
+        "material": "Metal",
+        "color": [
+          195,
+          178,
+          150
+        ],
+        "reflectance": 0.14,
+        "transparency": 0
+      }
+    },
+    "file": "HalkA.glb",
+    "objects": [
+      {
+        "name": "HalkA_Frame",
+        "material": "Frame",
+        "triangles": 7680,
+        "min_m": [
+          -18.205,
+          0.0,
+          -19.285
+        ],
+        "max_m": [
+          16.965,
+          195.0,
+          28.45
+        ]
+      },
+      {
+        "name": "HalkA_Garden",
+        "material": "Garden",
+        "triangles": 144,
+        "min_m": [
+          -17.42,
+          41.52174,
+          -18.5
+        ],
+        "max_m": [
+          16.18,
+          133.72957,
+          25.96
+        ]
+      },
+      {
+        "name": "HalkA_Glass",
+        "material": "Glass",
+        "triangles": 48,
+        "min_m": [
+          -17.97,
+          0.0,
+          -19.05
+        ],
+        "max_m": [
+          16.73,
+          191.0,
+          26.51
+        ]
+      },
+      {
+        "name": "HalkA_Lattice",
+        "material": "Lattice",
+        "triangles": 11424,
+        "min_m": [
+          -18.05864,
+          41.47544,
+          -19.13949
+        ],
+        "max_m": [
+          16.81864,
+          194.72087,
+          26.85
+        ]
+      },
+      {
+        "name": "HalkA_Recess",
+        "material": "Recess",
+        "triangles": 48,
+        "min_m": [
+          -15.97,
+          41.52174,
+          -17.05
+        ],
+        "max_m": [
+          14.73,
+          194.7,
+          26.51
+        ]
+      },
+      {
+        "name": "HalkA_Stone",
+        "material": "Stone",
+        "triangles": 216,
+        "min_m": [
+          -18.505,
+          0.0,
+          -19.225
+        ],
+        "max_m": [
+          17.265,
+          197.0,
+          28.91
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 197.0,
+    "triangles": 19560
+  },
+  "HalkB": {
+    "origin_m": [
+      76.91,
+      -88.73
+    ],
+    "orientation_check": "The full-height limestone Taç Kapı and projecting entry are on −Z, facing away from the plaza.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          67,
+          96,
+          127
+        ],
+        "reflectance": 0.2,
+        "transparency": 0
+      },
+      "Frame": {
+        "material": "Metal",
+        "color": [
+          102,
+          120,
+          137
+        ],
+        "reflectance": 0.11,
+        "transparency": 0
+      },
+      "Recess": {
+        "material": "Glass",
+        "color": [
+          32,
+          55,
+          71
+        ],
+        "reflectance": 0.07,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Limestone",
+        "color": [
+          209,
+          194,
+          173
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Garden": {
+        "material": "Slate",
+        "color": [
+          71,
+          106,
+          73
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Lattice": {
+        "material": "Metal",
+        "color": [
+          195,
+          178,
+          150
+        ],
+        "reflectance": 0.14,
+        "transparency": 0
+      }
+    },
+    "file": "HalkB.glb",
+    "objects": [
+      {
+        "name": "HalkB_Frame",
+        "material": "Frame",
+        "triangles": 5940,
+        "min_m": [
+          -16.495,
+          0.0,
+          -24.66
+        ],
+        "max_m": [
+          18.675,
+          145.0,
+          29.515
+        ]
+      },
+      {
+        "name": "HalkB_Garden",
+        "material": "Garden",
+        "triangles": 96,
+        "min_m": [
+          -15.71,
+          37.32353,
+          -22.17
+        ],
+        "max_m": [
+          17.89,
+          87.94823,
+          28.73
+        ]
+      },
+      {
+        "name": "HalkB_Glass",
+        "material": "Glass",
+        "triangles": 36,
+        "min_m": [
+          -16.26,
+          0.0,
+          -22.72
+        ],
+        "max_m": [
+          18.44,
+          141.0,
+          29.28
+        ]
+      },
+      {
+        "name": "HalkB_Lattice",
+        "material": "Lattice",
+        "triangles": 8112,
+        "min_m": [
+          -16.34861,
+          37.27719,
+          -23.06
+        ],
+        "max_m": [
+          18.52861,
+          144.72087,
+          29.36863
+        ]
+      },
+      {
+        "name": "HalkB_Recess",
+        "material": "Recess",
+        "triangles": 36,
+        "min_m": [
+          -14.26,
+          37.32353,
+          -22.72
+        ],
+        "max_m": [
+          16.44,
+          144.7,
+          27.28
+        ]
+      },
+      {
+        "name": "HalkB_Stone",
+        "material": "Stone",
+        "triangles": 204,
+        "min_m": [
+          -16.795,
+          0.0,
+          -25.12
+        ],
+        "max_m": [
+          18.975,
+          147.0,
+          29.455
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 147.0,
+    "triangles": 14424
+  },
+  "KuveytTurk": {
+    "origin_m": [
+      -107.48,
+      -43.92
+    ],
+    "orientation_check": "The tall marble entrance surround and metal canopy face +Z.",
+    "materials": {
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          66,
+          99,
+          106
+        ],
+        "reflectance": 0.17,
+        "transparency": 0
+      },
+      "Roof": {
+        "material": "Concrete",
+        "color": [
+          189,
+          187,
+          182
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Metal": {
+        "material": "Metal",
+        "color": [
+          82,
+          78,
+          75
+        ],
+        "reflectance": 0.12,
+        "transparency": 0
+      },
+      "Stone": {
+        "material": "Sandstone",
+        "color": [
+          198,
+          172,
+          159
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Podium": {
+        "material": "Granite",
+        "color": [
+          151,
+          132,
+          120
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Portal": {
+        "material": "Marble",
+        "color": [
+          233,
+          225,
+          209
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      }
+    },
+    "file": "KuveytTurk.glb",
+    "objects": [
+      {
+        "name": "KuveytTurk_Glass",
+        "material": "Glass",
+        "triangles": 24,
+        "min_m": [
+          -17.65,
+          0.0,
+          -28.6
+        ],
+        "max_m": [
+          17.65,
+          109.6,
+          28.6
+        ]
+      },
+      {
+        "name": "KuveytTurk_Metal",
+        "material": "Metal",
+        "triangles": 4332,
+        "min_m": [
+          -18.78,
+          0.0,
+          -29.73
+        ],
+        "max_m": [
+          18.78,
+          114.57,
+          33.0
+        ]
+      },
+      {
+        "name": "KuveytTurk_Podium",
+        "material": "Podium",
+        "triangles": 780,
+        "min_m": [
+          -19.3,
+          0.0,
+          -30.3
+        ],
+        "max_m": [
+          19.3,
+          102.75,
+          30.3
+        ]
+      },
+      {
+        "name": "KuveytTurk_Portal",
+        "material": "Portal",
+        "triangles": 36,
+        "min_m": [
+          -6.06,
+          0.0,
+          28.625
+        ],
+        "max_m": [
+          6.06,
+          22.83,
+          31.275
+        ]
+      },
+      {
+        "name": "KuveytTurk_Roof",
+        "material": "Roof",
+        "triangles": 912,
+        "min_m": [
+          -15.52,
+          109.6,
+          -25.9
+        ],
+        "max_m": [
+          15.52,
+          114.22,
+          25.9
+        ]
+      },
+      {
+        "name": "KuveytTurk_Stone",
+        "material": "Stone",
+        "triangles": 2112,
+        "min_m": [
+          -16.66,
+          23.4,
+          -27.16
+        ],
+        "max_m": [
+          16.66,
+          115.0,
+          27.16
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 115.0,
+    "triangles": 8196
+  },
+  "Mosque": {
+    "origin_m": [
+      395.97,
+      -3.97
+    ],
+    "orientation_check": "The single minaret stands at −X, +Z of the origin. The three nested entrance arches face back along the boulevard (mostly −X).",
+    "materials": {
+      "Stone": {
+        "material": "Limestone",
+        "color": [
+          215,
+          200,
+          172
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          92,
+          123,
+          134
+        ],
+        "reflectance": 0.15,
+        "transparency": 0
+      },
+      "Shell": {
+        "material": "Marble",
+        "color": [
+          244,
+          242,
+          234
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Trim": {
+        "material": "Metal",
+        "color": [
+          180,
+          152,
+          102
+        ],
+        "reflectance": 0.17,
+        "transparency": 0
+      },
+      "Plinth": {
+        "material": "Pavement",
+        "color": [
+          185,
+          182,
+          175
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      }
+    },
+    "file": "Mosque.glb",
+    "objects": [
+      {
+        "name": "Mosque_Glass",
+        "material": "Glass",
+        "triangles": 1828,
+        "min_m": [
+          -12.42672,
+          0.35,
+          -25.91497
+        ],
+        "max_m": [
+          27.06661,
+          19.44789,
+          12.37312
+        ]
+      },
+      {
+        "name": "Mosque_Plinth",
+        "material": "Plinth",
+        "triangles": 20,
+        "min_m": [
+          -25.47,
+          0.0,
+          -33.11
+        ],
+        "max_m": [
+          31.61,
+          0.34,
+          17.06
+        ]
+      },
+      {
+        "name": "Mosque_Shell",
+        "material": "Shell",
+        "triangles": 8772,
+        "min_m": [
+          -18.01931,
+          0.3,
+          -25.91497
+        ],
+        "max_m": [
+          27.06661,
+          55.0,
+          12.37312
+        ]
+      },
+      {
+        "name": "Mosque_Stone",
+        "material": "Stone",
+        "triangles": 2684,
+        "min_m": [
+          -17.7785,
+          0.28,
+          -25.31653
+        ],
+        "max_m": [
+          26.46816,
+          34.60219,
+          11.77467
+        ]
+      },
+      {
+        "name": "Mosque_Trim",
+        "material": "Trim",
+        "triangles": 2644,
+        "min_m": [
+          -18.00784,
+          5.62,
+          -26.04806
+        ],
+        "max_m": [
+          27.1997,
+          53.94,
+          12.5062
+        ]
+      }
+    ],
+    "status": "done",
+    "height_m": 55.0,
+    "triangles": 15948
+  }
+}

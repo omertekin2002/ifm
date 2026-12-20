@@ -14,3 +14,6 @@
 
 # Rojo build output
 /build/
+
+# Mesh exports staged for Roblox upload
+/studio/uploads/
