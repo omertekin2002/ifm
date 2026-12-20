@@ -1,0 +1,4 @@
+# Toolchain pin for https://github.com/rojo-rbx/rokit (`rokit install`).
+# Homebrew's `rojo` formula works too; check `rojo --version` matches.
+[tools]
+rojo = "rojo-rbx/rojo@7.8.1"
