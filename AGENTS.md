@@ -21,6 +21,10 @@ for live work on the configured Linux laptop. On other machines, follow
 4. For Roblox development, call `list_roblox_skills`, load relevant guides with
    `get_roblox_skill`, and consult `get_best_practices` before choosing APIs.
 
+`ifm-studio --headless` is reserved for Headless Studio, a per-account early-access
+feature that hasn't been enabled for this account yet. Without it the flag is
+ignored and Studio opens normally.
+
 The launcher always serves **`~/Desktop/Grind/ifm`**, even when invoked from
 another worktree. Check `git rev-parse --show-toplevel` before expecting live
 edits. GitHub changes sync only after they reach that checkout.
