@@ -69,7 +69,10 @@ edits. GitHub changes sync only after they reach that checkout.
   10791416398, Team Create off). MCP permissions and upload folders belong
   to that experience. The local `IFM.rbxl` opens unlinked (`game.GameId` 0)
   and has none. To upload assets with `open_cloud_invoke`, `close_place` and
-  `open_place` with `place_id` 119720428050732. Pass file paths as
+  `open_place` with `place_id` 119720428050732. It was first published (still
+  private, owner-only) on 2026-12-20. To update the playable version, open that
+  place and use **File → Publish**. Overwrite the existing place; never use
+  "Add as a new place". Pass file paths as
   `Z:\home\omertekin2002\Desktop\Grind\ifm\studio\uploads\<file>`, the
   approved folder exactly as Studio lists it. Uploads are permanent. Rojo asks
   before connecting to that place: choose **Connect**, check the preview, then
