@@ -59,8 +59,20 @@ edits. GitHub changes sync only after they reach that checkout.
   `make watch` rebuilds that file without refreshing the open editor.
 - **Publishing** — Local saves and Git pushes do not publish IFM. MCP has
   broad permissions. Only publish, spend Robux, change permissions, or
-  modify live data when the user authorizes that action. An unpublished
-  place has no experience-specific Open Cloud permissions.
+  modify live data when the user authorizes that action.
+- **Roblox copy and uploads** — The world also exists as a private Roblox
+  experience, "Istanbul Finance Center" (place 119720428050732, universe
+  10791416398, Team Create off). MCP permissions and upload folders belong
+  to that experience. The local `IFM.rbxl` opens unlinked (`game.GameId` 0)
+  and has none. To upload assets with `open_cloud_invoke`, `close_place` and
+  `open_place` with `place_id` 119720428050732. Pass file paths as
+  `Z:\home\omertekin2002\Desktop\Grind\ifm\studio\uploads\<file>`, the
+  approved folder exactly as Studio lists it. Uploads are permanent. Rojo asks
+  before connecting to that place: choose **Connect**, check the preview, then
+  **Accept**. `save_place` there creates a Roblox version. The local file
+  remains the working world, so switch back with `open_place` on
+  `Z:/home/omertekin2002/Desktop/Grind/ifm/studio/IFM.rbxl` to insert the
+  uploaded IDs and save.
 - **Shutdown** — Stop tests you started. If you launched Studio and nobody
   else is using it, handle any saves, then use the Wayland desktop tools to
   verify Studio has focus and press Alt+F4. Check for save prompts.

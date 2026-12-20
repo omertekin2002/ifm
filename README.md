@@ -22,9 +22,13 @@ step-by-step workflow. The parts that matter for this repo:
 | Tower meshes | `assets/blender/<Id>.py` builds each hero tower in Blender. Blender isn't installed on the laptop, so they run headless on a Colab CPU runtime through the `colab` CLI. The output GLBs land in `studio/uploads/`, which Git ignores. |
 | Importing meshes | In Studio, use **Home → Import** (Import 3D). This uploads Mesh assets to the place owner's account. Studio's file dialog under Wine drops typed characters and turns `\` into `*`, so double-click your way to `studio/uploads` and open one file at a time. The asset IDs are recorded in `studio/uploads/roblox-assets.json`. |
 
-Open Cloud uploads through MCP (`open_cloud_invoke`) would make importing
-meshes headless. They need `studio/uploads` approved once under Studio's MCP
-local file access permissions.
+Mesh uploads can also run headless through MCP (`open_cloud_invoke`). MCP
+permissions belong to a published experience, so the world was saved to
+Roblox as the private experience "Istanbul Finance Center" (place
+119720428050732). `studio/uploads` is approved under that experience's
+**Assistant Settings → MCP Permissions → Local file access**. Uploads work
+only while that Roblox place is open in Studio, because the local `IFM.rbxl`
+opens unlinked. [AGENTS.md](AGENTS.md) describes the switch.
 
 A system "Authentication Required … inhibit system sleep" prompt sometimes
 appears while Studio runs. Cancel it; don't type while it may be open.
