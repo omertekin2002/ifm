@@ -98,34 +98,48 @@ This repository is public, so keep credentials out of all scripts.
 `src/Server/WorldBuild` holds an edit-time builder for the Istanbul Finance
 Center campus. It runs in Studio's Edit mode, not at game runtime.
 
-- `CampusData.luau` is generated, so don't edit it by hand. It holds block
-  footprints and floor counts traced from the official site plan, road
-  centrelines from OpenStreetMap (© OpenStreetMap contributors, ODbL), and the
-  hero towers' origins and materials. It uses a campus frame in metres. X runs
-  south-east along the central spine, Z runs south-west toward the motorway,
-  and Y is up. Regenerate it with
-  `python3 -I tools/campus/gen_luau.py tools/campus/layout.json assets/tower-manifest.json src/Server/WorldBuild/CampusData.luau`.
-- `Campus.luau` builds `Workspace.IFC`. It creates the ground, roads, the
-  boulevard and the office blocks from Parts. It also places the imported
-  tower meshes under `Workspace.IFC.Towers`, colours and anchors them, and
-  scales them at 1 stud = 0.28 m.
+The frame is in metres: X runs south-east along the central spine, Z runs
+south-west toward the motorway, and Y = 0 is the plaza deck (+83.90 m above sea
+level). The ring road is 6.9 m lower, at +77.00 m. One stud is 0.28 m.
+
+| Module | Contents |
+| --- | --- |
+| `Campus.luau` | Entry point. Runs the sections and places the imported tower meshes |
+| `Ground.luau` | Terrain, roads, surrounding buildings, raised deck, paving |
+| `Blocks.luau` | Office blocks A–N, Kuveyt Türk, Halk and Vakıf podiums |
+| `Street.luau` | Pavilions, skylights, trees, lamps, benches |
+| `Kit.luau` | Shared shapes and the material palette |
+| `SiteData`, `SurroundData`, `TerrainData`, `CampusData` | Generated; don't edit by hand |
 
 Run it from the command bar or MCP `execute_luau`:
 
 ```lua
-local wb = game.ServerScriptService.Server.WorldBuild
-require(wb.Campus:Clone()).build(require(wb.CampusData:Clone()))
+local wb = game.ServerScriptService.Server.WorldBuild:Clone()
+print(require(wb.Campus).build())
 ```
 
-The clones bypass the `require` cache after Rojo syncs new source. Rerunning
-the builder replaces everything under `Workspace.IFC` except `Towers`. Pass
-`{ skip = { Ground = true, Roads = true, Boulevard = true, Blocks = true } }`
-as the second argument to only re-place the towers. To add a tower, import
-its GLB with **Import 3D** and run the builder. Studio's importer turns GLB
-scenes 180° about the vertical axis. The builder turns each model back once
-and marks it with the `IFCImportYawFixed` attribute. The Blender scripts in
-`assets/blender/` rebuild the tower GLBs (`blender -b -P <Id>.py`). Their output
-goes to `studio/uploads/`, which Git ignores.
+Cloning the folder bypasses the `require` cache after Rojo syncs new source.
+The builder replaces everything under `Workspace.IFC` except `Towers` and
+rewrites Terrain. Pass `{ only = { Street = true } }` to rebuild single
+sections: `Terrain`, `Roads`, `City`, `Deck`, `Blocks`, `Street`.
+
+To add a tower, import its GLB with **Import 3D** and run the builder. Studio's
+importer turns GLB scenes 180° about the vertical axis; the builder turns each
+model back once and marks it with `IFCImportYawFixed`. Tower positions are in
+the `HEROES` table in `Campus.luau`. The Blender scripts in `assets/blender/`
+rebuild the GLBs into `studio/uploads/`, which Git ignores. The old Kuveyt Türk
+mesh is kept in `ServerStorage.IFC_RetiredMeshes`.
+
+The generated modules come from `tools/campus/`: `digitize.py` traces the
+architects' plan, `terrain.py` grades the ground and roads, `gen_site.py` writes
+the Luau, and `gen_luau.py assets/tower-manifest.json
+src/Server/WorldBuild/CampusData.luau` writes mesh colours. The first two need
+reference files that aren't in this repo.
+
+Ground data: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence
+and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and
+ESA; all rights reserved. Roads and building outlines: © OpenStreetMap
+contributors, ODbL.
 
 ## Alternative two-way workflow
 
