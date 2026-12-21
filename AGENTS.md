@@ -71,8 +71,12 @@ edits. GitHub changes sync only after they reach that checkout.
   and has none. To upload assets with `open_cloud_invoke`, `close_place` and
   `open_place` with `place_id` 119720428050732. It was first published (still
   private, owner-only) on 2026-12-20. To update the playable version, open that
-  place and use **File → Publish**. Overwrite the existing place; never use
-  "Add as a new place". Pass file paths as
+  place, accept the Rojo sync, run the campus builder there (Rojo syncs scripts,
+  not the world), playtest, then use **File → Publish**. If a dialog appears,
+  overwrite the existing place; never use "Add as a new place". Without a
+  dialog the upload runs silently for about a minute with Publish greyed out.
+  Confirm with `GET /assets/v1/assets/119720428050732/versions`: the newest
+  version must be from now and say `"published": true`. Pass file paths as
   `Z:\home\omertekin2002\Desktop\Grind\ifm\studio\uploads\<file>`, the
   approved folder exactly as Studio lists it. Uploads are permanent. Rojo asks
   before connecting to that place: choose **Connect**, check the preview, then
