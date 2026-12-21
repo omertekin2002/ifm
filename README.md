@@ -104,7 +104,7 @@ level). The ring road is 6.9 m lower, at +77.00 m. One stud is 0.28 m.
 
 | Module | Contents |
 | --- | --- |
-| `Campus.luau` | Entry point. Runs the sections and places the imported tower meshes |
+| `Campus.luau` | Entry point. Runs the sections and creates the tower meshes |
 | `Ground.luau` | Terrain, roads, surrounding buildings, raised deck, paving |
 | `Blocks.luau` | Office blocks A–N, Kuveyt Türk, Halk and Vakıf podiums |
 | `Street.luau` | Pavilions, skylights, trees, lamps, benches |
@@ -119,21 +119,26 @@ print(require(wb.Campus).build())
 ```
 
 Cloning the folder bypasses the `require` cache after Rojo syncs new source.
-The builder replaces everything under `Workspace.IFC` except `Towers` and
-rewrites Terrain. Pass `{ only = { Street = true } }` to rebuild single
-sections: `Terrain`, `Roads`, `City`, `Deck`, `Blocks`, `Street`.
+The builder replaces everything under `Workspace.IFC` and rewrites Terrain.
+Pass `{ only = { Street = true } }` to rebuild single sections: `Terrain`,
+`Roads`, `City`, `Deck`, `Blocks`, `Towers`, `Street`.
 
-To add a tower, import its GLB with **Import 3D** and run the builder. Studio's
-importer turns GLB scenes 180° about the vertical axis; the builder turns each
-model back once and marks it with `IFCImportYawFixed`. Tower positions are in
-the `HEROES` table in `Campus.luau`. The Blender scripts in `assets/blender/`
-rebuild the GLBs into `studio/uploads/`, which Git ignores. The old Kuveyt Türk
-mesh is kept in `ServerStorage.IFC_RetiredMeshes`.
+The towers and the mosque are meshes. `assets/tower-manifest.json` lists each
+object's Roblox mesh ID, bounds and material, and the builder creates them from
+that, so there is nothing to import by hand. To change one:
+
+1. Edit its script in `assets/blender/` and run `blender -b -P <Id>.py`. The GLB
+   and a JSON sidecar go to `studio/uploads/`, which Git ignores.
+2. Upload the GLB as a Model through Open Cloud (see AGENTS.md). Uploads are
+   permanent.
+3. Load the model once in Studio to read its mesh IDs, then update the manifest
+   and run `gen_luau.py`. Roblox stores the meshes turned 180° about the vertical
+   axis; the builder turns them back.
 
 The generated modules come from `tools/campus/`: `digitize.py` traces the
 architects' plan, `terrain.py` grades the ground and roads, `gen_site.py` writes
 the Luau, and `gen_luau.py assets/tower-manifest.json
-src/Server/WorldBuild/CampusData.luau` writes mesh colours. The first two need
+src/Server/WorldBuild/CampusData.luau` writes mesh IDs, bounds and colours. The first two need
 reference files that aren't in this repo.
 
 Ground data: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence

@@ -1,10 +1,11 @@
 {
   "CBRT": {
+    "version": 2,
     "origin_m": [
-      -12.51,
-      -103.33
+      -22.5,
+      -104.5
     ],
-    "orientation_check": "The projecting entrance canopy at 8 m is on +Z, toward the boulevard.",
+    "orientation_check": "The entrance canopy projects toward +Z, the plaza. Four lantern roofs surround the shaft.",
     "materials": {
       "Glass": {
         "material": "Glass",
@@ -13,17 +14,27 @@
           125,
           112
         ],
-        "reflectance": 0.15,
+        "reflectance": 0.18,
+        "transparency": 0
+      },
+      "Shadow": {
+        "material": "Metal",
+        "color": [
+          49,
+          73,
+          63
+        ],
+        "reflectance": 0.07,
         "transparency": 0
       },
       "Metal": {
         "material": "Metal",
         "color": [
-          128,
-          152,
-          132
+          135,
+          157,
+          140
         ],
-        "reflectance": 0.11,
+        "reflectance": 0.12,
         "transparency": 0
       },
       "Stone": {
@@ -36,14 +47,24 @@
         "reflectance": 0,
         "transparency": 0
       },
-      "Bronze": {
+      "Trim": {
         "material": "Metal",
         "color": [
-          173,
-          145,
-          100
+          196,
+          195,
+          168
         ],
         "reflectance": 0.12,
+        "transparency": 0
+      },
+      "Louvre": {
+        "material": "Metal",
+        "color": [
+          68,
+          91,
+          77
+        ],
+        "reflectance": 0.06,
         "transparency": 0
       },
       "CrownGlass": {
@@ -53,115 +74,172 @@
           134,
           104
         ],
-        "reflectance": 0.18,
+        "reflectance": 0.14,
+        "transparency": 0
+      },
+      "Lantern": {
+        "material": "Glass",
+        "color": [
+          97,
+          159,
+          150
+        ],
+        "reflectance": 0.2,
         "transparency": 0
       }
     },
-    "file": "CBRT.glb",
+    "file": "CBRT-v2.glb",
     "objects": [
       {
-        "name": "CBRT_Bronze",
-        "material": "Bronze",
-        "triangles": 1476,
-        "min_m": [
-          -45.5,
-          0.0,
-          -46.5
-        ],
-        "max_m": [
-          45.5,
-          353.89999,
-          46.5
-        ]
-      },
-      {
         "name": "CBRT_CrownGlass",
-        "material": "CrownGlass",
-        "triangles": 140,
+        "triangles": 2716,
         "min_m": [
-          -47.45,
-          45.8,
-          -48.7
+          -48.33,
+          45.65,
+          -48.43
         ],
         "max_m": [
-          47.45,
-          330.0,
-          48.7
-        ]
+          48.33,
+          330,
+          48.43
+        ],
+        "mesh_id": 110965612614801
       },
       {
         "name": "CBRT_Glass",
-        "material": "Glass",
-        "triangles": 252,
+        "triangles": 996,
         "min_m": [
-          -46.9,
-          0.0,
-          -48.15
+          -49.345,
+          -7,
+          -49.445
         ],
         "max_m": [
-          46.9,
-          285.0,
-          48.15
-        ]
+          49.345,
+          284.55,
+          49.445
+        ],
+        "mesh_id": 131204683454715
+      },
+      {
+        "name": "CBRT_Lantern",
+        "triangles": 112,
+        "min_m": [
+          -47.865,
+          36.7,
+          -47.965
+        ],
+        "max_m": [
+          47.865,
+          45.24,
+          47.965
+        ],
+        "mesh_id": 88914108322218
+      },
+      {
+        "name": "CBRT_Louvre",
+        "triangles": 14520,
+        "min_m": [
+          -48.49,
+          27.48,
+          -48.59
+        ],
+        "max_m": [
+          48.49,
+          320.92,
+          48.59
+        ],
+        "mesh_id": 82161744479863
       },
       {
         "name": "CBRT_Metal",
-        "material": "Metal",
-        "triangles": 9644,
+        "triangles": 14720,
         "min_m": [
-          -47.77,
-          0.0,
-          -49.02
+          -49.86,
+          -6.82,
+          -49.96
         ],
         "max_m": [
-          47.77,
-          330.0448,
-          49.5
-        ]
+          49.86,
+          353.9,
+          54.645
+        ],
+        "mesh_id": 131600741922165
+      },
+      {
+        "name": "CBRT_Shadow",
+        "triangles": 4144,
+        "min_m": [
+          -49.605,
+          -0.07,
+          -49.705
+        ],
+        "max_m": [
+          49.605,
+          268.84,
+          54.35
+        ],
+        "mesh_id": 83884563020289
       },
       {
         "name": "CBRT_Stone",
-        "material": "Stone",
-        "triangles": 6204,
+        "triangles": 6728,
         "min_m": [
-          -47.95,
-          0.0,
-          -49.2
+          -50.335,
+          -6.97,
+          -50.435
         ],
         "max_m": [
-          47.95,
-          285.0,
-          49.2
-        ]
+          50.335,
+          267.83,
+          53.985
+        ],
+        "mesh_id": 108015396901410
+      },
+      {
+        "name": "CBRT_Trim",
+        "triangles": 14756,
+        "min_m": [
+          -50.08,
+          -0.12,
+          -50.18
+        ],
+        "max_m": [
+          50.08,
+          285.31,
+          54.52
+        ],
+        "mesh_id": 92788281145454
       }
     ],
     "status": "done",
     "height_m": 353.9,
-    "triangles": 17716
+    "triangles": 58692,
+    "asset_id": 70793076323054
   },
   "ZiraatA": {
+    "version": 2,
     "origin_m": [
-      -46.23,
-      107.48
+      -53,
+      98
     ],
-    "orientation_check": "The flat dark service blade with pale ribs is on the −X long face, toward the other tower.",
+    "orientation_check": "On -X, the paired blades end at the central vertical trim. Glass toward +Z is flush. Reverse on +X.",
     "materials": {
       "Glass": {
         "material": "Glass",
         "color": [
-          83,
-          111,
-          136
+          104,
+          136,
+          158
         ],
-        "reflectance": 0.21,
+        "reflectance": 0.2,
         "transparency": 0
       },
       "Spandrel": {
         "material": "Metal",
         "color": [
-          57,
-          69,
-          83
+          58,
+          72,
+          81
         ],
         "reflectance": 0.08,
         "transparency": 0
@@ -179,104 +257,146 @@
       "Trim": {
         "material": "Metal",
         "color": [
-          202,
-          185,
-          152
+          196,
+          199,
+          198
         ],
         "reflectance": 0.13,
         "transparency": 0
+      },
+      "Roof": {
+        "material": "Concrete",
+        "color": [
+          144,
+          148,
+          150
+        ],
+        "reflectance": 0,
+        "transparency": 0
       }
     },
-    "file": "ZiraatA.glb",
+    "file": "ZiraatA-v2.glb",
     "objects": [
       {
         "name": "ZiraatA_Glass",
-        "material": "Glass",
-        "triangles": 2252,
+        "triangles": 3452,
         "min_m": [
-          -20.85808,
-          0.0,
-          -31.33435
+          -21.86,
+          -7,
+          -32
         ],
         "max_m": [
-          20.85808,
-          213.39999,
-          31.33435
-        ]
+          21.86,
+          213.4,
+          32
+        ],
+        "mesh_id": 79582480303599
       },
       {
         "name": "ZiraatA_Louvers",
-        "material": "Louvers",
-        "triangles": 9132,
+        "triangles": 12752,
         "min_m": [
-          -21.78,
-          3.53913,
-          -32.33
+          -22.641,
+          -0.92,
+          -32.782
         ],
         "max_m": [
-          21.78,
-          219.0,
-          32.33
-        ]
+          22.641,
+          213.3,
+          32.782
+        ],
+        "mesh_id": 81943863609438
       },
       {
-        "name": "ZiraatA_Spandrel",
-        "material": "Spandrel",
-        "triangles": 7724,
+        "name": "ZiraatA_Roof",
+        "triangles": 224,
         "min_m": [
-          -21.35,
-          0.0,
-          -31.50435
+          -22.04,
+          213.29,
+          -32.18
         ],
         "max_m": [
-          21.03099,
-          213.40305,
-          31.50435
-        ]
+          22.04,
+          215.4,
+          32.18
+        ],
+        "mesh_id": 77391494361978
+      },
+      {
+        "name": "ZiraatA_Spandrel_Part1",
+        "triangles": 14800,
+        "min_m": [
+          -22.012,
+          -6.95,
+          -32.153
+        ],
+        "max_m": [
+          22.012,
+          213.352,
+          32.153
+        ],
+        "mesh_id": 88528094500812
+      },
+      {
+        "name": "ZiraatA_Spandrel_Part2",
+        "triangles": 1936,
+        "min_m": [
+          -22.008,
+          186.773,
+          -32.153
+        ],
+        "max_m": [
+          22.009,
+          214.85,
+          32.153
+        ],
+        "mesh_id": 127273783227994
       },
       {
         "name": "ZiraatA_Trim",
-        "material": "Trim",
-        "triangles": 1272,
+        "triangles": 456,
         "min_m": [
-          -21.495,
-          0.0,
-          -31.49762
+          -23.11,
+          -6.89,
+          -32.88
         ],
         "max_m": [
-          21.08177,
-          208.81087,
-          31.49762
-        ]
+          23.11,
+          219,
+          32.88
+        ],
+        "mesh_id": 139074668216059
       }
     ],
     "status": "done",
-    "height_m": 219.0,
-    "triangles": 20380
+    "height_m": 219,
+    "triangles": 33620,
+    "asset_id": 92197449532103
   },
   "ZiraatB": {
+    "version": 2,
     "origin_m": [
-      -107.63,
-      51.35
+      -116,
+      47
     ],
-    "orientation_check": "The flat dark service blade with pale ribs is on the +X long face, toward the other tower.",
+    "orientation_check": "On -X, the paired blades end at the central vertical trim. Glass toward +Z is flush. Reverse on +X.",
     "materials": {
       "Glass": {
         "material": "Glass",
         "color": [
-          83,
-          111,
-          136
+          104,
+          136,
+          158
         ],
-        "reflectance": 0.21,
+        "reflectance": 0.2,
         "transparency": 0
       },
       "Spandrel": {
         "material": "Metal",
         "color": [
-          57,
-          69,
-          83
+          58,
+          72,
+          81
         ],
         "reflectance": 0.08,
         "transparency": 0
@@ -294,855 +414,1151 @@
       "Trim": {
         "material": "Metal",
         "color": [
-          202,
-          185,
-          152
+          196,
+          199,
+          198
         ],
         "reflectance": 0.13,
         "transparency": 0
+      },
+      "Roof": {
+        "material": "Concrete",
+        "color": [
+          144,
+          148,
+          150
+        ],
+        "reflectance": 0,
+        "transparency": 0
       }
     },
-    "file": "ZiraatB.glb",
+    "file": "ZiraatB-v2.glb",
     "objects": [
       {
         "name": "ZiraatB_Glass",
-        "material": "Glass",
-        "triangles": 1964,
+        "triangles": 3020,
         "min_m": [
-          -20.83908,
-          0.0,
-          -31.30549
+          -21.86,
+          -7,
+          -32
         ],
         "max_m": [
-          20.83908,
-          187.39999,
-          31.30549
-        ]
+          21.86,
+          187.4,
+          32
+        ],
+        "mesh_id": 85397555605309
       },
       {
         "name": "ZiraatB_Louvers",
-        "material": "Louvers",
-        "triangles": 7956,
+        "triangles": 11216,
         "min_m": [
-          -21.78,
-          3.585,
-          -32.33
+          -22.64,
+          -0.92,
+          -32.781
         ],
         "max_m": [
-          21.78,
-          193.0,
-          32.33
-        ]
+          22.64,
+          187.3,
+          32.781
+        ],
+        "mesh_id": 126942813477472
       },
       {
-        "name": "ZiraatB_Spandrel",
-        "material": "Spandrel",
-        "triangles": 7172,
+        "name": "ZiraatB_Roof",
+        "triangles": 224,
         "min_m": [
-          -21.01199,
-          0.0,
-          -31.47549
+          -22.04,
+          187.29,
+          -32.18
         ],
         "max_m": [
-          21.35,
-          187.40344,
-          31.47549
-        ]
+          22.04,
+          189.4,
+          32.18
+        ],
+        "mesh_id": 122555353158289
+      },
+      {
+        "name": "ZiraatB_Spandrel_Part1",
+        "triangles": 14796,
+        "min_m": [
+          -22.012,
+          -6.95,
+          -32.153
+        ],
+        "max_m": [
+          22.012,
+          187.352,
+          32.153
+        ],
+        "mesh_id": 85113745044696
+      },
+      {
+        "name": "ZiraatB_Spandrel_Part2",
+        "triangles": 1100,
+        "min_m": [
+          -21.985,
+          164.024,
+          -32.125
+        ],
+        "max_m": [
+          21.985,
+          188.85,
+          32.125
+        ],
+        "mesh_id": 106434132933661
       },
       {
         "name": "ZiraatB_Trim",
-        "material": "Trim",
-        "triangles": 1088,
+        "triangles": 456,
         "min_m": [
-          -20.78476,
-          0.0,
-          -31.04633
+          -23.11,
+          -6.89,
+          -32.88
         ],
         "max_m": [
-          21.495,
-          182.10001,
-          31.04633
-        ]
+          23.11,
+          193,
+          32.88
+        ],
+        "mesh_id": 91528335027834
       }
     ],
     "status": "done",
-    "height_m": 193.0,
-    "triangles": 18180
+    "height_m": 193,
+    "triangles": 30812,
+    "asset_id": 101147154172241
   },
   "ZiraatPodium": {
+    "version": 2,
     "origin_m": [
-      -76.93,
-      79.415
+      -83.5,
+      67
     ],
-    "orientation_check": "The long screen wing parallel to Z is at −X. The shorter wing projects toward +X, with a rooftop skylight near its +X end.",
+    "orientation_check": "Long B wing at -X. The blank atrium fascia faces -Z at world (-83.21, 34.69, 72.605).",
     "materials": {
-      "Glass": {
-        "material": "Glass",
-        "color": [
-          89,
-          115,
-          134
-        ],
-        "reflectance": 0.17,
-        "transparency": 0
-      },
       "Frame": {
         "material": "Metal",
         "color": [
-          120,
-          115,
+          123,
+          117,
           108
+        ],
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          102,
+          131,
+          145
+        ],
+        "reflectance": 0.2,
+        "transparency": 0
+      },
+      "Seal": {
+        "material": "Metal",
+        "color": [
+          54,
+          61,
+          65
+        ],
+        "reflectance": 0.06,
+        "transparency": 0
+      },
+      "Soffit": {
+        "material": "Metal",
+        "color": [
+          191,
+          192,
+          185
         ],
         "reflectance": 0.09,
         "transparency": 0
       },
       "Screen": {
-        "material": "Metal",
+        "material": "Glass",
         "color": [
-          88,
-          80,
-          73
+          66,
+          75,
+          81
         ],
-        "reflectance": 0.08,
+        "reflectance": 0.09,
         "transparency": 0
       },
-      "Stone": {
+      "Terrace": {
         "material": "Limestone",
         "color": [
-          150,
-          140,
-          126
+          195,
+          185,
+          168
         ],
         "reflectance": 0,
         "transparency": 0
       },
-      "Gold": {
+      "Bronze": {
         "material": "Metal",
         "color": [
-          122,
-          108,
-          95
+          128,
+          116,
+          105
         ],
-        "reflectance": 0.12,
+        "reflectance": 0.1,
         "transparency": 0
       },
       "Planting": {
         "material": "Slate",
         "color": [
-          83,
-          107,
-          66
+          81,
+          106,
+          68
         ],
         "reflectance": 0,
         "transparency": 0
       }
     },
-    "file": "ZiraatPodium.glb",
+    "file": "ZiraatPodium-v2.glb",
     "objects": [
       {
-        "name": "ZiraatPodium_Frame",
-        "material": "Frame",
-        "triangles": 9436,
+        "name": "ZiraatPodium_Bronze_Part1",
+        "triangles": 14784,
         "min_m": [
-          -53.17,
-          0.0,
-          -49.415
+          -55.36,
+          16.48,
+          -53.88
         ],
         "max_m": [
-          80.93,
-          35.42,
-          38.585
-        ]
+          78.153,
+          38,
+          46.48
+        ],
+        "mesh_id": 139547490012723
+      },
+      {
+        "name": "ZiraatPodium_Bronze_Part2",
+        "triangles": 6336,
+        "min_m": [
+          9.57,
+          16.48,
+          -1.73
+        ],
+        "max_m": [
+          82.13,
+          38,
+          39.52
+        ],
+        "mesh_id": 136813582552262
+      },
+      {
+        "name": "ZiraatPodium_Frame",
+        "triangles": 10964,
+        "min_m": [
+          -54.81,
+          -7,
+          -53.33
+        ],
+        "max_m": [
+          81.58,
+          38.35,
+          45.93
+        ],
+        "mesh_id": 135555729059554
       },
       {
         "name": "ZiraatPodium_Glass",
-        "material": "Glass",
-        "triangles": 288,
+        "triangles": 576,
         "min_m": [
-          -50.87,
-          0.0,
-          -47.115
+          -52.88,
+          -6.94,
+          -51.4
         ],
         "max_m": [
-          78.63,
-          36.04,
-          36.285
-        ]
-      },
-      {
-        "name": "ZiraatPodium_Gold",
-        "material": "Gold",
-        "triangles": 14400,
-        "min_m": [
-          -53.59444,
-          14.37523,
-          -49.83944
+          79.65,
+          39.49,
+          44
         ],
-        "max_m": [
-          81.35443,
-          35.37045,
-          39.00944
-        ]
+        "mesh_id": 136055013836419
       },
       {
         "name": "ZiraatPodium_Planting",
-        "material": "Planting",
-        "triangles": 112,
+        "triangles": 644,
         "min_m": [
-          -49.495,
-          35.85,
-          -39.915
+          -42.8,
+          38.38,
+          3.31
         ],
         "max_m": [
-          77.255,
-          36.04,
-          29.085
-        ]
+          73.5,
+          39.22,
+          37.29
+        ],
+        "mesh_id": 102057853920323
       },
       {
         "name": "ZiraatPodium_Screen",
-        "material": "Screen",
-        "triangles": 472,
+        "triangles": 904,
         "min_m": [
-          -52.99,
-          14.45,
-          -49.235
+          -54.15,
+          -0.17,
+          -52.67
         ],
         "max_m": [
-          80.75,
-          35.3,
-          38.405
-        ]
+          80.92,
+          38.08,
+          45.27
+        ],
+        "mesh_id": 88022145201535
       },
       {
-        "name": "ZiraatPodium_Stone",
-        "material": "Stone",
-        "triangles": 5756,
+        "name": "ZiraatPodium_Seal",
+        "triangles": 3636,
         "min_m": [
-          -53.59444,
-          6.5,
-          -49.83944
+          -54.16,
+          -6.8,
+          -52.68
         ],
         "max_m": [
-          81.35443,
-          36.0,
-          39.00944
-        ]
+          80.93,
+          37.86,
+          45.28
+        ],
+        "mesh_id": 101850004917584
+      },
+      {
+        "name": "ZiraatPodium_Soffit",
+        "triangles": 1456,
+        "min_m": [
+          -54.42,
+          0.85,
+          -52.94
+        ],
+        "max_m": [
+          81.19,
+          39.31,
+          45.54
+        ],
+        "mesh_id": 81365023315744
+      },
+      {
+        "name": "ZiraatPodium_Terrace",
+        "triangles": 280,
+        "min_m": [
+          -52.48,
+          38.35,
+          -51
+        ],
+        "max_m": [
+          79.25,
+          38.68,
+          43.6
+        ],
+        "mesh_id": 90833976002978
       }
     ],
     "status": "done",
-    "height_m": 36.04,
-    "triangles": 30464
+    "height_m": 39.49,
+    "triangles": 39580,
+    "asset_id": 94612395599458
   },
   "VakifA": {
+    "version": 2,
     "origin_m": [
-      170.5,
-      54.13
+      163.4,
+      47
     ],
-    "orientation_check": "The four branching canopy supports are on the +Z side of the base.",
+    "orientation_check": "Shaft starts at Y=15. The first two star points of the crown flank +X at 22.5 degrees.",
     "materials": {
-      "Glass": {
-        "material": "Glass",
-        "color": [
-          62,
-          99,
-          117
-        ],
-        "reflectance": 0.17,
-        "transparency": 0
-      },
-      "Ribs": {
-        "material": "Metal",
-        "color": [
-          45,
-          58,
-          66
-        ],
-        "reflectance": 0.13,
-        "transparency": 0
-      },
       "Frame": {
         "material": "Metal",
         "color": [
-          51,
-          66,
-          78
+          43,
+          56,
+          65
+        ],
+        "reflectance": 0.06,
+        "transparency": 0
+      },
+      "SmokeGlass": {
+        "material": "Glass",
+        "color": [
+          52,
+          82,
+          96
+        ],
+        "reflectance": 0.14,
+        "transparency": 0
+      },
+      "Mullion": {
+        "material": "Metal",
+        "color": [
+          54,
+          78,
+          90
         ],
         "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          85,
+          129,
+          148
+        ],
+        "reflectance": 0.17,
         "transparency": 0
       },
       "ShadowGlass": {
         "material": "Glass",
         "color": [
-          34,
+          31,
           54,
-          64
+          69
         ],
-        "reflectance": 0.14,
+        "reflectance": 0.12,
         "transparency": 0
       },
-      "Stone": {
-        "material": "Granite",
+      "Roof": {
+        "material": "Concrete",
         "color": [
-          164,
-          164,
-          159
+          155,
+          155,
+          149
         ],
         "reflectance": 0,
         "transparency": 0
       }
     },
-    "file": "VakifA.glb",
+    "file": "VakifA-v2.glb",
     "objects": [
       {
         "name": "VakifA_Frame",
-        "material": "Frame",
-        "triangles": 12012,
+        "triangles": 3416,
         "min_m": [
-          -26.8,
-          0.0,
-          -31.0
+          -24.668,
+          15,
+          -24.668
         ],
         "max_m": [
-          26.8,
-          220.7,
-          35.0
-        ]
+          24.668,
+          221.19,
+          24.668
+        ],
+        "mesh_id": 138895074992280
       },
       {
         "name": "VakifA_Glass",
-        "material": "Glass",
-        "triangles": 188,
+        "triangles": 512,
         "min_m": [
-          -25.30426,
-          8.0,
-          -25.30426
+          -24.458,
+          15.154,
+          -24.458
         ],
         "max_m": [
-          25.30426,
-          220.10001,
-          25.30426
-        ]
+          24.458,
+          220.786,
+          24.458
+        ],
+        "mesh_id": 100758689617582
       },
       {
-        "name": "VakifA_Ribs",
-        "material": "Ribs",
-        "triangles": 1980,
+        "name": "VakifA_Mullion_Part1",
+        "triangles": 14796,
         "min_m": [
-          -25.69139,
-          7.97134,
-          -25.69139
+          -20.937,
+          15.098,
+          -20.937
         ],
         "max_m": [
-          25.69139,
-          220.96001,
-          25.69139
-        ]
+          20.937,
+          143.615,
+          20.937
+        ],
+        "mesh_id": 137917979743498
+      },
+      {
+        "name": "VakifA_Mullion_Part2",
+        "triangles": 9780,
+        "min_m": [
+          -24.303,
+          138.526,
+          -24.303
+        ],
+        "max_m": [
+          24.303,
+          220.845,
+          24.303
+        ],
+        "mesh_id": 101765989875410
+      },
+      {
+        "name": "VakifA_Roof",
+        "triangles": 60,
+        "min_m": [
+          -24.132,
+          221.01,
+          -24.132
+        ],
+        "max_m": [
+          24.132,
+          221.3,
+          24.132
+        ],
+        "mesh_id": 92334963887689
       },
       {
         "name": "VakifA_ShadowGlass",
-        "material": "ShadowGlass",
-        "triangles": 652,
+        "triangles": 512,
         "min_m": [
-          -26.0,
-          0.0,
-          -30.5
+          -24.473,
+          15.077,
+          -24.473
         ],
         "max_m": [
-          26.0,
-          220.10001,
-          30.5
-        ]
+          24.473,
+          220.863,
+          24.473
+        ],
+        "mesh_id": 97451493780288
       },
       {
-        "name": "VakifA_Stone",
-        "material": "Stone",
-        "triangles": 216,
+        "name": "VakifA_SmokeGlass",
+        "triangles": 1024,
         "min_m": [
-          -26.5,
-          0.0,
-          -30.7
+          -24.464,
+          15.077,
+          -24.464
         ],
         "max_m": [
-          26.5,
-          221.3,
-          33.31
-        ]
+          24.464,
+          220.863,
+          24.464
+        ],
+        "mesh_id": 92207464956619
       }
     ],
     "status": "done",
     "height_m": 221.3,
-    "triangles": 15048
+    "triangles": 30100,
+    "asset_id": 100099115289720
   },
   "VakifB": {
+    "version": 2,
     "origin_m": [
-      170.73,
-      -44.86
+      163.4,
+      -47
     ],
-    "orientation_check": "The four branching canopy supports are on the −Z side of the base.",
+    "orientation_check": "Shaft starts at Y=15. The first two star points of the crown flank +X at 22.5 degrees.",
     "materials": {
-      "Glass": {
-        "material": "Glass",
-        "color": [
-          62,
-          99,
-          117
-        ],
-        "reflectance": 0.17,
-        "transparency": 0
-      },
-      "Ribs": {
-        "material": "Metal",
-        "color": [
-          45,
-          58,
-          66
-        ],
-        "reflectance": 0.13,
-        "transparency": 0
-      },
       "Frame": {
         "material": "Metal",
         "color": [
-          51,
-          66,
-          78
+          43,
+          56,
+          65
+        ],
+        "reflectance": 0.06,
+        "transparency": 0
+      },
+      "SmokeGlass": {
+        "material": "Glass",
+        "color": [
+          52,
+          82,
+          96
+        ],
+        "reflectance": 0.14,
+        "transparency": 0
+      },
+      "Mullion": {
+        "material": "Metal",
+        "color": [
+          54,
+          78,
+          90
         ],
         "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          85,
+          129,
+          148
+        ],
+        "reflectance": 0.17,
         "transparency": 0
       },
       "ShadowGlass": {
         "material": "Glass",
         "color": [
-          34,
+          31,
           54,
-          64
+          69
         ],
-        "reflectance": 0.14,
+        "reflectance": 0.12,
         "transparency": 0
       },
-      "Stone": {
-        "material": "Granite",
+      "Roof": {
+        "material": "Concrete",
         "color": [
-          164,
-          164,
-          159
+          155,
+          155,
+          149
         ],
         "reflectance": 0,
         "transparency": 0
       }
     },
-    "file": "VakifB.glb",
+    "file": "VakifB-v2.glb",
     "objects": [
       {
         "name": "VakifB_Frame",
-        "material": "Frame",
-        "triangles": 8688,
+        "triangles": 2584,
         "min_m": [
-          -26.8,
-          0.0,
-          -35.0
+          -24.667,
+          15,
+          -24.667
         ],
         "max_m": [
-          26.8,
-          151.0,
-          31.0
-        ]
+          24.667,
+          151.49,
+          24.667
+        ],
+        "mesh_id": 120526896355833
       },
       {
         "name": "VakifB_Glass",
-        "material": "Glass",
-        "triangles": 156,
+        "triangles": 384,
         "min_m": [
-          -23.83609,
-          8.0,
-          -23.83609
+          -24.454,
+          15.136,
+          -24.454
         ],
         "max_m": [
-          23.83609,
-          150.39999,
-          23.83609
-        ]
+          24.454,
+          151.104,
+          24.454
+        ],
+        "mesh_id": 129028945421539
       },
       {
-        "name": "VakifB_Ribs",
-        "material": "Ribs",
-        "triangles": 1596,
+        "name": "VakifB_Mullion_Part1",
+        "triangles": 14796,
         "min_m": [
-          -24.21295,
-          7.96512,
-          -24.21295
+          -24.181,
+          15.085,
+          -24.181
         ],
         "max_m": [
-          24.21295,
-          151.25999,
-          24.21295
-        ]
+          24.181,
+          151.159,
+          24.181
+        ],
+        "mesh_id": 124877662637513
+      },
+      {
+        "name": "VakifB_Mullion_Part2",
+        "triangles": 1332,
+        "min_m": [
+          -24.175,
+          137.661,
+          -24.175
+        ],
+        "max_m": [
+          24.175,
+          151.159,
+          24.175
+        ],
+        "mesh_id": 99455537191211
+      },
+      {
+        "name": "VakifB_Roof",
+        "triangles": 60,
+        "min_m": [
+          -24.132,
+          151.31,
+          -24.132
+        ],
+        "max_m": [
+          24.132,
+          151.6,
+          24.132
+        ],
+        "mesh_id": 132279957174728
       },
       {
         "name": "VakifB_ShadowGlass",
-        "material": "ShadowGlass",
-        "triangles": 524,
+        "triangles": 384,
         "min_m": [
-          -26.0,
-          0.0,
-          -30.5
+          -24.471,
+          15.068,
+          -24.471
         ],
         "max_m": [
-          26.0,
-          150.39999,
-          30.5
-        ]
+          24.471,
+          151.172,
+          24.471
+        ],
+        "mesh_id": 116518264040419
       },
       {
-        "name": "VakifB_Stone",
-        "material": "Stone",
-        "triangles": 216,
+        "name": "VakifB_SmokeGlass",
+        "triangles": 768,
         "min_m": [
-          -26.5,
-          0.0,
-          -33.31
+          -24.462,
+          15.068,
+          -24.462
         ],
         "max_m": [
-          26.5,
-          151.60001,
-          30.7
-        ]
+          24.462,
+          151.172,
+          24.462
+        ],
+        "mesh_id": 93255988638447
       }
     ],
     "status": "done",
     "height_m": 151.6,
-    "triangles": 11180
+    "triangles": 20308,
+    "asset_id": 118144437566800
   },
   "HalkA": {
+    "version": 2,
     "origin_m": [
-      78.08,
-      96.17
+      70.4,
+      97.5
     ],
-    "orientation_check": "The full-height limestone Taç Kapı and projecting entry are on +Z, facing the motorway.",
+    "orientation_check": "Gateway with striped glass and a plain limestone cap faces +Z (motorway).",
     "materials": {
-      "Glass": {
+      "ShadowGlass": {
         "material": "Glass",
         "color": [
-          67,
-          96,
-          127
+          26,
+          44,
+          59
         ],
-        "reflectance": 0.2,
-        "transparency": 0
-      },
-      "Frame": {
-        "material": "Metal",
-        "color": [
-          102,
-          120,
-          137
-        ],
-        "reflectance": 0.11,
-        "transparency": 0
-      },
-      "Recess": {
-        "material": "Glass",
-        "color": [
-          32,
-          55,
-          71
-        ],
-        "reflectance": 0.07,
+        "reflectance": 0.08,
         "transparency": 0
       },
       "Stone": {
         "material": "Limestone",
         "color": [
-          209,
-          194,
-          173
+          211,
+          202,
+          184
         ],
         "reflectance": 0,
         "transparency": 0
       },
-      "Garden": {
-        "material": "Slate",
-        "color": [
-          71,
-          106,
-          73
-        ],
-        "reflectance": 0,
-        "transparency": 0
-      },
-      "Lattice": {
+      "Frame": {
         "material": "Metal",
         "color": [
-          195,
-          178,
-          150
+          92,
+          88,
+          84
         ],
-        "reflectance": 0.14,
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Mullion": {
+        "material": "Metal",
+        "color": [
+          43,
+          56,
+          67
+        ],
+        "reflectance": 0.1,
+        "transparency": 0
+      },
+      "Fins": {
+        "material": "Metal",
+        "color": [
+          198,
+          189,
+          171
+        ],
+        "reflectance": 0.09,
+        "transparency": 0
+      },
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          65,
+          105,
+          144
+        ],
+        "reflectance": 0.19,
+        "transparency": 0
+      },
+      "Roof": {
+        "material": "Concrete",
+        "color": [
+          150,
+          146,
+          135
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "GateGlass": {
+        "material": "Glass",
+        "color": [
+          52,
+          87,
+          129
+        ],
+        "reflectance": 0.18,
         "transparency": 0
       }
     },
-    "file": "HalkA.glb",
+    "file": "HalkA-v2.glb",
     "objects": [
       {
-        "name": "HalkA_Frame",
-        "material": "Frame",
-        "triangles": 7680,
+        "name": "HalkA_Fins",
+        "triangles": 3456,
         "min_m": [
-          -18.205,
-          0.0,
-          -19.285
+          -16.865,
+          32.84,
+          -21.165
         ],
         "max_m": [
-          16.965,
-          195.0,
-          28.45
-        ]
+          16.865,
+          155.178,
+          15.082
+        ],
+        "mesh_id": 82568681389702
       },
       {
-        "name": "HalkA_Garden",
-        "material": "Garden",
-        "triangles": 144,
+        "name": "HalkA_Frame",
+        "triangles": 1560,
         "min_m": [
-          -17.42,
-          41.52174,
-          -18.5
+          -18.43,
+          -1,
+          -22.73
         ],
         "max_m": [
-          16.18,
-          133.72957,
-          25.96
-        ]
+          18.43,
+          187.89,
+          16.885
+        ],
+        "mesh_id": 138153539047145
+      },
+      {
+        "name": "HalkA_GateGlass",
+        "triangles": 12,
+        "min_m": [
+          -17.84,
+          -6.96,
+          15.84
+        ],
+        "max_m": [
+          17.84,
+          189.71,
+          28.56
+        ],
+        "mesh_id": 98812803038708
       },
       {
         "name": "HalkA_Glass",
-        "material": "Glass",
         "triangles": 48,
         "min_m": [
-          -17.97,
-          0.0,
-          -19.05
+          -17.7,
+          36.1,
+          -22
         ],
         "max_m": [
-          16.73,
-          191.0,
-          26.51
-        ]
+          17.7,
+          187.5,
+          16.4
+        ],
+        "mesh_id": 127505789743929
       },
       {
-        "name": "HalkA_Lattice",
-        "material": "Lattice",
-        "triangles": 11424,
+        "name": "HalkA_Mullion",
+        "triangles": 5436,
         "min_m": [
-          -18.05864,
-          41.47544,
-          -19.13949
+          -18.405,
+          -6.85,
+          -22.685
         ],
         "max_m": [
-          16.81864,
-          194.72087,
-          26.85
-        ]
+          18.405,
+          188.57,
+          29.51
+        ],
+        "mesh_id": 80614910466518
       },
       {
-        "name": "HalkA_Recess",
-        "material": "Recess",
+        "name": "HalkA_Roof",
         "triangles": 48,
         "min_m": [
-          -15.97,
-          41.52174,
-          -17.05
+          -17.25,
+          187.66,
+          -21.675
         ],
         "max_m": [
-          14.73,
-          194.7,
-          26.51
-        ]
+          17.25,
+          189.36,
+          16.075
+        ],
+        "mesh_id": 119481569893452
+      },
+      {
+        "name": "HalkA_ShadowGlass",
+        "triangles": 72,
+        "min_m": [
+          -17.2,
+          -6.91,
+          -21.7
+        ],
+        "max_m": [
+          17.2,
+          155.688,
+          29.37
+        ],
+        "mesh_id": 90616491265836
       },
       {
         "name": "HalkA_Stone",
-        "material": "Stone",
-        "triangles": 216,
+        "triangles": 672,
         "min_m": [
-          -18.505,
-          0.0,
-          -19.225
+          -18.65,
+          -7,
+          -22.175
         ],
         "max_m": [
-          17.265,
-          197.0,
-          28.91
-        ]
+          18.65,
+          197,
+          31.66
+        ],
+        "mesh_id": 96919846532155
       }
     ],
     "status": "done",
-    "height_m": 197.0,
-    "triangles": 19560
+    "height_m": 197,
+    "triangles": 11304,
+    "asset_id": 117879219728365
   },
   "HalkB": {
+    "version": 2,
     "origin_m": [
-      76.91,
-      -88.73
+      68.6,
+      -92
     ],
-    "orientation_check": "The full-height limestone Taç Kapı and projecting entry are on −Z, facing away from the plaza.",
+    "orientation_check": "Gateway with striped glass and a plain limestone cap faces -Z (outer road).",
     "materials": {
-      "Glass": {
+      "ShadowGlass": {
         "material": "Glass",
         "color": [
-          67,
-          96,
-          127
+          26,
+          44,
+          59
         ],
-        "reflectance": 0.2,
-        "transparency": 0
-      },
-      "Frame": {
-        "material": "Metal",
-        "color": [
-          102,
-          120,
-          137
-        ],
-        "reflectance": 0.11,
-        "transparency": 0
-      },
-      "Recess": {
-        "material": "Glass",
-        "color": [
-          32,
-          55,
-          71
-        ],
-        "reflectance": 0.07,
+        "reflectance": 0.08,
         "transparency": 0
       },
       "Stone": {
         "material": "Limestone",
         "color": [
-          209,
-          194,
-          173
+          211,
+          202,
+          184
         ],
         "reflectance": 0,
         "transparency": 0
       },
-      "Garden": {
-        "material": "Slate",
-        "color": [
-          71,
-          106,
-          73
-        ],
-        "reflectance": 0,
-        "transparency": 0
-      },
-      "Lattice": {
+      "Frame": {
         "material": "Metal",
         "color": [
-          195,
-          178,
-          150
+          92,
+          88,
+          84
         ],
-        "reflectance": 0.14,
+        "reflectance": 0.08,
+        "transparency": 0
+      },
+      "Mullion": {
+        "material": "Metal",
+        "color": [
+          43,
+          56,
+          67
+        ],
+        "reflectance": 0.1,
+        "transparency": 0
+      },
+      "Fins": {
+        "material": "Metal",
+        "color": [
+          198,
+          189,
+          171
+        ],
+        "reflectance": 0.09,
+        "transparency": 0
+      },
+      "Glass": {
+        "material": "Glass",
+        "color": [
+          65,
+          105,
+          144
+        ],
+        "reflectance": 0.19,
+        "transparency": 0
+      },
+      "Roof": {
+        "material": "Concrete",
+        "color": [
+          150,
+          146,
+          135
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "GateGlass": {
+        "material": "Glass",
+        "color": [
+          52,
+          87,
+          129
+        ],
+        "reflectance": 0.18,
         "transparency": 0
       }
     },
-    "file": "HalkB.glb",
+    "file": "HalkB-v2.glb",
     "objects": [
       {
-        "name": "HalkB_Frame",
-        "material": "Frame",
-        "triangles": 5940,
+        "name": "HalkB_Fins",
+        "triangles": 2592,
         "min_m": [
-          -16.495,
-          0.0,
-          -24.66
+          -16.865,
+          32.84,
+          -15.082
         ],
         "max_m": [
-          18.675,
-          145.0,
-          29.515
-        ]
+          16.865,
+          108.59,
+          21.165
+        ],
+        "mesh_id": 127035997236628
       },
       {
-        "name": "HalkB_Garden",
-        "material": "Garden",
-        "triangles": 96,
+        "name": "HalkB_Frame",
+        "triangles": 1236,
         "min_m": [
-          -15.71,
-          37.32353,
-          -22.17
+          -18.43,
+          -1,
+          -16.885
         ],
         "max_m": [
-          17.89,
-          87.94823,
-          28.73
-        ]
+          18.43,
+          137.89,
+          22.73
+        ],
+        "mesh_id": 107651636324018
+      },
+      {
+        "name": "HalkB_GateGlass",
+        "triangles": 12,
+        "min_m": [
+          -17.84,
+          -6.96,
+          -28.56
+        ],
+        "max_m": [
+          17.84,
+          139.71,
+          -15.84
+        ],
+        "mesh_id": 84186158045603
       },
       {
         "name": "HalkB_Glass",
-        "material": "Glass",
         "triangles": 36,
         "min_m": [
-          -16.26,
-          0.0,
-          -22.72
+          -17.7,
+          36.1,
+          -16.4
         ],
         "max_m": [
-          18.44,
-          141.0,
-          29.28
-        ]
+          17.7,
+          137.5,
+          22
+        ],
+        "mesh_id": 103891120404046
       },
       {
-        "name": "HalkB_Lattice",
-        "material": "Lattice",
-        "triangles": 8112,
+        "name": "HalkB_Mullion",
+        "triangles": 4056,
         "min_m": [
-          -16.34861,
-          37.27719,
-          -23.06
+          -18.405,
+          -6.85,
+          -29.51
         ],
         "max_m": [
-          18.52861,
-          144.72087,
-          29.36863
-        ]
+          18.405,
+          138.57,
+          22.685
+        ],
+        "mesh_id": 119900728684020
       },
       {
-        "name": "HalkB_Recess",
-        "material": "Recess",
-        "triangles": 36,
+        "name": "HalkB_Roof",
+        "triangles": 48,
         "min_m": [
-          -14.26,
-          37.32353,
-          -22.72
+          -17.25,
+          137.66,
+          -16.075
         ],
         "max_m": [
-          16.44,
-          144.7,
-          27.28
-        ]
+          17.25,
+          139.36,
+          21.675
+        ],
+        "mesh_id": 133080999516852
+      },
+      {
+        "name": "HalkB_ShadowGlass",
+        "triangles": 60,
+        "min_m": [
+          -17.2,
+          -6.91,
+          -29.37
+        ],
+        "max_m": [
+          17.2,
+          109.1,
+          21.7
+        ],
+        "mesh_id": 92132072328799
       },
       {
         "name": "HalkB_Stone",
-        "material": "Stone",
-        "triangles": 204,
+        "triangles": 672,
         "min_m": [
-          -16.795,
-          0.0,
-          -25.12
+          -18.65,
+          -7,
+          -31.66
         ],
         "max_m": [
-          18.975,
-          147.0,
-          29.455
-        ]
+          18.65,
+          147,
+          22.175
+        ],
+        "mesh_id": 138729728228680
       }
     ],
     "status": "done",
-    "height_m": 147.0,
-    "triangles": 14424
+    "height_m": 147,
+    "triangles": 8712,
+    "asset_id": 84477123028846
   },
   "KuveytTurk": {
     "origin_m": [
@@ -1305,23 +1721,24 @@
         ]
       }
     ],
-    "status": "done",
+    "status": "replaced by parts (src/Server/WorldBuild/Blocks.luau)",
     "height_m": 115.0,
     "triangles": 8196
   },
   "Mosque": {
+    "version": 2,
     "origin_m": [
-      395.97,
-      -3.97
+      397.3,
+      -5.7
     ],
-    "orientation_check": "The single minaret stands at −X, +Z of the origin. The three nested entrance arches face back along the boulevard (mostly −X).",
+    "orientation_check": "Entry faces mostly -X. The single minaret stands on the +Z side of the entry.",
     "materials": {
-      "Stone": {
-        "material": "Limestone",
+      "Shell": {
+        "material": "Marble",
         "color": [
-          215,
-          200,
-          172
+          241,
+          240,
+          233
         ],
         "reflectance": 0,
         "transparency": 0
@@ -1329,124 +1746,205 @@
       "Glass": {
         "material": "Glass",
         "color": [
-          92,
-          123,
-          134
+          56,
+          79,
+          84
         ],
-        "reflectance": 0.15,
+        "reflectance": 0.14,
         "transparency": 0
       },
-      "Shell": {
-        "material": "Marble",
+      "Screen": {
+        "material": "SmoothPlastic",
         "color": [
-          244,
-          242,
-          234
+          235,
+          235,
+          228
         ],
         "reflectance": 0,
         "transparency": 0
       },
-      "Trim": {
+      "Stone": {
+        "material": "Limestone",
+        "color": [
+          218,
+          213,
+          198
+        ],
+        "reflectance": 0,
+        "transparency": 0
+      },
+      "Frame": {
         "material": "Metal",
         "color": [
           180,
-          152,
-          102
+          183,
+          171
         ],
-        "reflectance": 0.17,
+        "reflectance": 0.12,
+        "transparency": 0
+      },
+      "Gold": {
+        "material": "Metal",
+        "color": [
+          224,
+          174,
+          72
+        ],
+        "reflectance": 0.24,
         "transparency": 0
       },
       "Plinth": {
-        "material": "Pavement",
+        "material": "Granite",
         "color": [
-          185,
-          182,
-          175
+          183,
+          180,
+          171
         ],
         "reflectance": 0,
         "transparency": 0
       }
     },
-    "file": "Mosque.glb",
+    "file": "Mosque-v2.glb",
     "objects": [
       {
-        "name": "Mosque_Glass",
-        "material": "Glass",
-        "triangles": 1828,
+        "name": "Mosque_Frame",
+        "triangles": 1444,
         "min_m": [
-          -12.42672,
-          0.35,
-          -25.91497
+          -13.98,
+          0.27,
+          -20.398
         ],
         "max_m": [
-          27.06661,
-          19.44789,
-          12.37312
-        ]
+          -1.303,
+          33.09,
+          3.518
+        ],
+        "mesh_id": 94294093945170
+      },
+      {
+        "name": "Mosque_Glass",
+        "triangles": 2428,
+        "min_m": [
+          -13.943,
+          -7,
+          -21.504
+        ],
+        "max_m": [
+          22.656,
+          31.46,
+          7.962
+        ],
+        "mesh_id": 103803089288070
+      },
+      {
+        "name": "Mosque_Gold",
+        "triangles": 656,
+        "min_m": [
+          -12.6,
+          1.06,
+          -13.282
+        ],
+        "max_m": [
+          8.4,
+          23.52,
+          -6.292
+        ],
+        "mesh_id": 93007667758166
       },
       {
         "name": "Mosque_Plinth",
-        "material": "Plinth",
         "triangles": 20,
         "min_m": [
           -25.47,
-          0.0,
+          -0.17,
           -33.11
         ],
         "max_m": [
           31.61,
-          0.34,
+          0.22,
           17.06
-        ]
+        ],
+        "mesh_id": 88723950719302
+      },
+      {
+        "name": "Mosque_Screen_Part1",
+        "triangles": 14732,
+        "min_m": [
+          -14.157,
+          0.16,
+          -21.529
+        ],
+        "max_m": [
+          22.681,
+          14.826,
+          7.987
+        ],
+        "mesh_id": 102368100852571
+      },
+      {
+        "name": "Mosque_Screen_Part2",
+        "triangles": 14744,
+        "min_m": [
+          -14.089,
+          4.65,
+          -21.43
+        ],
+        "max_m": [
+          22.582,
+          15.193,
+          7.888
+        ],
+        "mesh_id": 110232297482915
+      },
+      {
+        "name": "Mosque_Screen_Part3",
+        "triangles": 3860,
+        "min_m": [
+          -12.784,
+          9.717,
+          -21.317
+        ],
+        "max_m": [
+          22.469,
+          18.332,
+          7.775
+        ],
+        "mesh_id": 72139219137695
       },
       {
         "name": "Mosque_Shell",
-        "material": "Shell",
-        "triangles": 8772,
+        "triangles": 13944,
         "min_m": [
-          -18.01931,
-          0.3,
-          -25.91497
+          -14.91,
+          -7,
+          -22.135
         ],
         "max_m": [
-          27.06661,
-          55.0,
-          12.37312
-        ]
+          23.287,
+          35,
+          8.593
+        ],
+        "mesh_id": 71629230770191
       },
       {
         "name": "Mosque_Stone",
-        "material": "Stone",
-        "triangles": 2684,
+        "triangles": 6216,
         "min_m": [
-          -17.7785,
-          0.28,
-          -25.31653
+          -15.34,
+          -6.91,
+          -21.787
         ],
         "max_m": [
-          26.46816,
-          34.60219,
-          11.77467
-        ]
-      },
-      {
-        "name": "Mosque_Trim",
-        "material": "Trim",
-        "triangles": 2644,
-        "min_m": [
-          -18.00784,
-          5.62,
-          -26.04806
+          22.939,
+          33.61,
+          8.246
         ],
-        "max_m": [
-          27.1997,
-          53.94,
-          12.5062
-        ]
+        "mesh_id": 130892346964774
       }
     ],
     "status": "done",
-    "height_m": 55.0,
-    "triangles": 15948
+    "height_m": 35,
+    "triangles": 58044,
+    "asset_id": 131764416023339
   }
 }

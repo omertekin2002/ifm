@@ -5,9 +5,9 @@
 --   local wb = game.ServerScriptService.Server.WorldBuild:Clone()
 --   print(require(wb.Campus).build())
 -- Cloning the whole folder sidesteps the require cache after Rojo syncs new source.
---   build({ only = { Street = true } }) rebuilds single sections: Terrain, Roads, City, Deck, Blocks, Street.
+--   build({ only = { Street = true } }) rebuilds single sections: Terrain, Roads, City, Deck, Blocks, Towers, Street.
 --
--- The builder replaces Workspace.IFC except Workspace.IFC.Towers (the imported tower meshes) and rewrites Terrain.
+-- The builder replaces Workspace.IFC and rewrites Terrain.
 -- Frame: metres, X = south-east along the spine, Z = south-west toward the motorway, Y = 0 at the plaza deck
 -- (+83.90 m above sea level; the ring road is at +77.00 m). One stud is 0.28 m.
 
@@ -20,99 +20,61 @@ local M = Kit.M
 
 local Campus = {}
 
--- Mesh towers: position of the model origin, vertical stretch, and how far the base is sunk below the plaza.
--- Vakıf: the mesh still has its old low glass hall, so it is sunk under the deck and stretched back to full height;
--- the finned podium is built from parts. Mosque: squashed from 55 m / 30 m to the 37 m / 21 m measured on site.
--- KuveytTurk is replaced by parts and kept in ServerStorage.
-local HEROES: { [string]: { x: number, z: number, sy: number?, sink: number?, retired: boolean? } } = {
-	CBRT = { x = -22.5, z = -104.5 },
-	ZiraatA = { x = -53, z = 98 },
-	ZiraatB = { x = -116, z = 47 },
-	ZiraatPodium = { x = -83.5, z = 67 },
-	VakifA = { x = 163.4, z = 47, sy = (221.3 + 12.9) / 221.3, sink = 12.9 },
-	VakifB = { x = 163.4, z = -47, sy = (151.6 + 13.2) / 151.6, sink = 13.2 },
-	HalkA = { x = 70.4, z = 97.5 },
-	HalkB = { x = 68.6, z = -92 },
-	KuveytTurk = { x = -113.6, z = -41, retired = true },
-	Mosque = { x = 397.3, z = -5.7, sy = 0.68 },
-}
+-- Tower meshes. Every object of every tower is created from its uploaded mesh ID and set to the exact bounds
+-- recorded in assets/tower-manifest.json, so nothing has to be imported by hand. Kuveyt Türk is built from parts.
+local PRECISE = { CBRT = true, ZiraatPodium = true, Mosque = true } -- players walk around and into these outlines
 
-local function placeHeroes(data: any, root: Model)
-	local towers = root:FindFirstChild("Towers") :: Model?
-	if not towers then
-		local t = Instance.new("Model")
-		t.Name = "Towers"
-		t.Parent = root
-		towers = t
-	end
-	assert(towers)
-	local store = game:GetService("ServerStorage")
-	local retired = store:FindFirstChild("IFC_RetiredMeshes")
-	if not retired then
-		local f = Instance.new("Folder")
-		f.Name = "IFC_RetiredMeshes"
-		f.Parent = store
-		retired = f
-	end
-	assert(retired)
-	-- freshly imported models arrive in Workspace as "Scene" or under their id; adopt them by mesh-part prefix
-	local candidates = {}
-	for _, src in { workspace :: Instance, towers :: Instance, retired :: Instance } do
-		for _, c in src:GetChildren() do
-			if c:IsA("Model") and c ~= root then
-				table.insert(candidates, c)
+local function placeTowers(data: any, parent: Instance)
+	local AssetService = game:GetService("AssetService")
+	local missing, failed = {}, {}
+	local queue, running = {}, 0
+	for id, hero in data.heroes do
+		local model = Kit.model(parent, id)
+		for _, o in hero.objects do
+			local mat = hero.materials[string.match(o.name, "^%w+_(%w+)")]
+			if o.mesh and mat then
+				table.insert(queue, { id = id, hero = hero, o = o, mat = mat, model = model })
+			else
+				table.insert(missing, o.name)
 			end
 		end
 	end
-	local placed = {}
-	for _, model in candidates do
-		local id: string? = nil
-		for _, d in model:GetDescendants() do
-			if d:IsA("MeshPart") then
-				id = string.match(d.Name, "^(%w+)_")
-				break
-			end
-		end
-		local hero, at = id and data.heroes[id], id and HEROES[id]
-		if id and hero and at then
-			model.Name = id
-			if math.abs(model:GetScale() - M) > 1e-3 then
-				model:ScaleTo(M)
-			end
-			-- The importer turns the GLB scene 180 degrees about Y (glTF +X/+Z arrive as Roblox -X/-Z). Turn it back once.
-			local turn = if model:GetAttribute("IFCImportYawFixed") then 0 else math.pi
-			model:SetAttribute("IFCImportYawFixed", true)
-			local yaw = select(2, model:GetPivot():ToEulerAnglesYXZ()) + turn
-			local pivot = CFrame.new(at.x * M, 0, at.z * M) * CFrame.Angles(0, yaw, 0)
-			model:PivotTo(pivot)
-			local sy, sink = at.sy or 1, (at.sink or 0) * M
-			for _, d in model:GetDescendants() do
-				if d:IsA("MeshPart") then
-					-- remember the imported size and height once, so repeated builds never stack the stretch
-					local size, y = d:GetAttribute("IFCSize"), d:GetAttribute("IFCHeight")
-					if typeof(size) ~= "Vector3" or typeof(y) ~= "number" then
-						size, y = d.Size, d.Position.Y
-						d:SetAttribute("IFCSize", size)
-						d:SetAttribute("IFCHeight", y)
-					end
-					d.Size = Vector3.new(size.X, size.Y * sy, size.Z)
-					d.CFrame = d.CFrame.Rotation + Vector3.new(d.Position.X, y * sy - sink, d.Position.Z)
-					local key = string.match(d.Name, "^%w+_(%w+)")
-					local mat = key and hero.materials[key]
-					if mat then
-						d.Material = (Enum.Material :: any)[mat.material]
-						d.Color = Color3.fromRGB(mat.color[1], mat.color[2], mat.color[3])
-						d.Reflectance = mat.reflectance
-						d.Transparency = mat.transparency
-					end
-					d.Anchored = true
-				end
-			end
-			model.Parent = if at.retired then retired else towers
-			placed[id] = true
-		end
+	local function create(q)
+		local p = AssetService:CreateMeshPartAsync(Content.fromAssetId(q.o.mesh), {
+			CollisionFidelity = if PRECISE[q.id] then Enum.CollisionFidelity.PreciseConvexDecomposition else Enum.CollisionFidelity.Hull,
+			RenderFidelity = Enum.RenderFidelity.Automatic,
+		})
+		local lo, hi = Vector3.new(q.o.min[1], q.o.min[2], q.o.min[3]), Vector3.new(q.o.max[1], q.o.max[2], q.o.max[3])
+		p.Name = q.o.name
+		p.Size = (hi - lo) * M
+		-- Roblox stores GLB meshes turned 180 degrees about Y (glTF +X/+Z become -X/-Z)
+		p.CFrame = CFrame.new((Vector3.new(q.hero.origin[1], 0, q.hero.origin[2]) + (lo + hi) / 2) * M) * CFrame.Angles(0, math.pi, 0)
+		p.Material = (Enum.Material :: any)[q.mat.material]
+		p.Color = Color3.fromRGB(q.mat.color[1], q.mat.color[2], q.mat.color[3])
+		p.Reflectance = q.mat.reflectance
+		p.Transparency = q.mat.transparency
+		p.Anchored = true
+		p.Parent = q.model
 	end
-	return placed
+	-- collision shapes are computed on first use, so fetch several at a time
+	for _, q in queue do
+		while running >= 6 do
+			task.wait()
+		end
+		running += 1
+		task.spawn(function()
+			local ok, err = pcall(create, q)
+			if not ok then
+				table.insert(failed, q.o.name .. ": " .. tostring(err))
+			end
+			running -= 1
+		end)
+	end
+	while running > 0 do
+		task.wait()
+	end
+	assert(#failed == 0, "could not create tower objects: " .. table.concat(failed, "; "))
+	assert(#missing == 0, "tower objects without a mesh ID or material: " .. table.concat(missing, ", "))
 end
 
 -- Bank lettering on the mesh towers.
@@ -123,7 +85,7 @@ local function signs(parent: Instance)
 		return { x = x, z = z, ux = -nz, uz = nx, nx = nx, nz = nz, L = 10, a = 0, b = 0 }
 	end
 	-- atrium wall between the Ziraat wings, and the branch door on the spine
-	Kit.sign(m, face(-80, 72.4, 0, -1), 0, 13, 0.4, 14, 1.8, "Ziraat Bankası", dark)
+	Kit.sign(m, face(-83.2, 72.5, 0, -1), 0, 34.7, 0.12, 13, 1.7, "Ziraat Bankası", dark)
 	Kit.sign(m, face(-107, 16.5, 0, -1), 0, 5.6, 1.2, 8, 1.2, "Ziraat Bankası", pale)
 	-- stone cap of Halk A, facing Ziraat and the motorway
 	Kit.sign(m, face(51.6, 118, -1, 0), 0, 193.6, 0.5, 12, 3, "HALKBANK", dark)
@@ -142,7 +104,7 @@ function Campus.build(opts: { only: { [string]: boolean }? }?)
 		root = r
 	end
 	assert(root)
-	local known = { Towers = true }
+	local known = {}
 	local timing = {}
 	local function section(name: string, fn: (Model) -> ())
 		known[name] = true
@@ -177,6 +139,9 @@ function Campus.build(opts: { only: { [string]: boolean }? }?)
 		Blocks.build(m)
 		signs(m)
 	end)
+	section("Towers", function(m)
+		placeTowers(data, m)
+	end)
 	section("Street", function(m)
 		Street.build(m, site)
 	end)
@@ -187,7 +152,6 @@ function Campus.build(opts: { only: { [string]: boolean }? }?)
 			end
 		end
 	end
-	local placed = placeHeroes(data, root)
 
 	local spawn = workspace:FindFirstChildOfClass("SpawnLocation")
 	if spawn then
@@ -224,7 +188,7 @@ function Campus.build(opts: { only: { [string]: boolean }? }?)
 			parts += 1
 		end
 	end
-	return { parts = parts, heroes = placed, seconds = timing }
+	return { parts = parts, seconds = timing }
 end
 
 return Campus

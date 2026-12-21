@@ -1,4 +1,4 @@
-"""Generate CampusData.luau (materials of the imported tower meshes) from the mesh manifest.
+"""Generate CampusData.luau (mesh IDs, bounds and materials of the tower meshes) from the mesh manifest.
 
 Usage (from the repo root):
   python3 -I tools/campus/gen_luau.py assets/tower-manifest.json src/Server/WorldBuild/CampusData.luau
@@ -16,8 +16,12 @@ for k, v in M.items():
     for mk, mv in v["materials"].items():
         r, g, bl = mv["color"]
         mats.append(f'{mk} = {{ material = "{mv["material"]}", color = {{{r}, {g}, {bl}}}, reflectance = {mv.get("reflectance", 0)}, transparency = {mv.get("transparency", 0)} }}')
+    if not all("mesh_id" in o for o in v["objects"]):
+        continue  # not uploaded, or replaced by parts
     ox, oz = v["origin_m"]
-    lines.append(f'\t\t{k} = {{ origin = {{{ox}, {oz}}}, height = {v["height_m"]}, materials = {{ {", ".join(mats)} }} }},')
+    vec = lambda a: "{" + ", ".join(str(c) for c in a) + "}"
+    objs = ", ".join(f'{{ name = "{o["name"]}", mesh = {o["mesh_id"]}, min = {vec(o["min_m"])}, max = {vec(o["max_m"])} }}' for o in v["objects"])
+    lines.append(f'\t\t{k} = {{ origin = {{{ox}, {oz}}}, height = {v["height_m"]}, materials = {{ {", ".join(mats)} }}, objects = {{ {objs} }} }},')
 lines.append("\t},")
 
 lines.append("}")

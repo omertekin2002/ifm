@@ -1,4 +1,6 @@
 import sys, os
-sys.path.insert(0,os.path.dirname(__file__))
+
+sys.path.insert(0, os.path.dirname(__file__))
 from vakif import tower
-tower('VakifB',[170.73,-44.86],151.6,26,-1)
+
+tower("VakifB", [163.4, -47], 151.6, 6, 4)
