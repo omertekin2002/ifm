@@ -71,6 +71,7 @@ function Campus.build(opts: { only: { [string]: boolean }? }?)
 	local count = Models.build(root, only)
 	if not only or only.Floor then
 		count.floor = Models.floor(root)
+		count.walls = Models.walls(root)
 	end
 
 	local spawn = workspace:FindFirstChildOfClass("SpawnLocation")

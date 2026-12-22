@@ -3,6 +3,7 @@ Levels: notes/rebuild-spec.md 1a. Rear: notes/ne.md 8, corrected with a camera s
 (flat canopy at Y 25, centre bay 4.5 m and wings 7 m behind the tower fronts, glass cones at +-12 m of the axis, gate bays 2.75 m,
 lantern needles Y 78)."""
 from ornament import *
+from flags import cloth
 
 OX, OZ = -22.5, -104.5
 m = Model("CBRT")
@@ -526,16 +527,9 @@ def booth(x, z):
 
 
 def flags():
+    """Five poles behind the fence, the national flag and the bank's in turn; the one next to the portal is taller (ne-13)."""
     for i, x in enumerate((-44, -47.2, -50.4, -53.6, -56.8)):
-        z = -161.6; m.lathe("Plant", x, z, [(.09, G), (.05, G + 10), (.01, G + 10.1)], 6); e = Edge((x, z), (x - 2.1, z)); k = "White" if i % 2 else "Red"
-        for f, o in ((e, 0), (e.flip(), 1)):
-            m.panel(k, f, 0, f.L, G + 8.5, G + 9.9, .015)
-            if k == "Red":
-                u = f.L * (.62 if o else .38)
-                for j in range(8): a, b = radians(40 + j * 35), radians(75 + j * 35); s = -1 if o else 1; strap(m, "White", f, (u + s * cos(a) * .36, G + 9.1 + sin(a) * .36), (u + s * cos(b) * .36, G + 9.1 + sin(b) * .36), .13, .06)
-                h, v = u + s * .5, G + 9.1; q = [(h + cos(j * pi / 5) * (.2 if j % 2 == 0 else .08), v + sin(j * pi / 5) * (.2 if j % 2 == 0 else .08)) for j in range(10)]
-                for (a, b), (c, d) in zip(q, q[1:] + q[:1]): m.tri("White", f.at(h, v, .06), f.at(c, d, .06), f.at(a, b, .06))
-            else: m.panel("Red", f, .86, 1.24, G + 9.2, G + 9.58, .06); m.panel("Red", f, .45, 1.65, G + 8.95, G + 9.05, .06); m.panel("Red", f, .6, 1.5, G + 8.76, G + 8.83, .06)
+        h = 10 if i else 13; m.lathe("Plant", x, -161.6, [(.09, G), (.05, G + h), (.09, G + h + .04), (.01, G + h + .16)], 8); cloth(m, x, -161.6, G + h - .2, "CentralBank" if i % 2 else "Turkey", 1.6 if i else 2.3)
 
 
 # ---- roofs between the towers ------------------------------------------------------------------------------------------------

@@ -7,9 +7,12 @@ import kit
 from ornament import *
 from BlocksBC import materials, strip, piers, cornice, mall, basement, condenser, louvres, lid, braces, solar, crane
 
-CORE = rect(234.6, 253.5, -94, -37.5)
+CORE = rect(234.6, 253.5, -94, -43.6)
 NORTH = [(234, -101.4), (256.8, -101.4), (258, -100.2), (258, -81.9), (234, -81.9)]
-SOUTH = [(235, -39), (255.7, -39), (255.7, -10.3), (254.7, -9.3), (236, -9.3), (235, -10.3)]
+# The south wing overlaps the core: 2.6 m on the court side, 7 m on the west side, where it hides the blank end of the wall
+# (drone-05, ne-19 and ne-10, each with a camera fitted to the north wing).
+WEST = 233.3                                            # its windows are 0.64 m deep and stay in front of the core wall
+SOUTH = [(WEST, -50.6), (243, -50.6), (243, -46.2), (255.7, -46.2), (255.7, -10.3), (254.7, -9.3), (WEST+1, -9.3), (WEST, -10.3)]
 
 
 def pq(p, q):
@@ -22,71 +25,84 @@ SLOT = rect(254, 270.2, -72.4, -56.6)
 BARS = [19.9+4.15*i for i in range(10)]
 
 
-def openings(m, e, glass, cols, a, b, depth, y0, y1):
-    """One row of the white grid; the reveals are a shade darker so that the relief reads from afar."""
-    T = [0]+[q for c in cols for q in c]+[e.L]
-    for u,v in zip(T[::2],T[1::2]): m.panel("Cream",e,u,v,y0,y1)
-    for u,v in cols:
-        m.panel("Cream",e,u,v,y0,a)
-        m.panel("Cream",e,u,v,b,y1)
-        m.recess(e,"Reveal",glass,u,v,a,b,0,depth)
+def grid(m, e, n, floors, low, high, h):
+    """Deep precast grid: full-height ribs in front, sills 9 cm behind them, windows at the bottom of the cells.
+    The north end has thin ribs, 0.7 m deep and splayed on one side; the long sides have wider, shallower ones.
+    Tall storeys have a second lintel, a dark void and dark glass: 1.1 m back on the north end, 0.64 m on the long sides, where the
+    cheeks are lined dark too, because steep views (ne-10) show little else. Undersides are darker, or the relief is lost in shade."""
+    end = e.n[1]<-.99
+    side, wide, near, splay = (.62,.36,.7,.25) if end else (.62,.46,.45,0) if n not in (8,20) else (1.4,.62 if n==20 else .8,.45,0)
+    deep, lintel, lip = (1.1,.5,0) if end else (.64,.25,.3)
+    B, A = np.linspace(side,e.L-side,n+1), e.at
+    t0, t1 = side+wide/2, e.L-side-wide/2
+    rows, y = [], low+.59
+    for count in floors:
+        rows.append((y+.17,y+count*h-.17,count)); y += count*h
+    lo, hi = rows[0][0], rows[-1][1]
+    # Cheeks: one pale strip along the front edge, behind it dark in the tall rows and pale in each run of single ones.
+    cheeks = [("Reveal",lo,hi,0,deep)] if end else [("Reveal",lo,hi,0,lip)]
+    if not end:
+        for a,b,count in rows:
+            key = "Reveal" if count==1 else "Soffit"
+            if key=="Reveal"==cheeks[-1][0] and len(cheeks)>1: cheeks[-1] = (key,cheeks[-1][1],b,lip,near)
+            else: cheeks.append((key,a,b,lip,near if count==1 else deep))
+    for u,v,p,q in ((0,t0,low,high),(t1,e.L,low,high),(t0,t1,low,lo),(t0,t1,hi,high)): m.panel("Cream",e,u,v,p,q)
+    for i in range(n):
+        u,v = B[i]+wide/2, B[i+1]-wide/2
+        for key,p,q,d0,d1 in cheeks:
+            j,k = u+splay*d0/near, u+splay*d1/near
+            m.quad(key,A(j,p,-d0),A(j,q,-d0),A(k,q,-d1),A(k,p,-d1))
+            m.quad(key,A(v,p,-d1),A(v,q,-d1),A(v,q,-d0),A(v,p,-d0))
+        if i: m.panel("Cream",e,B[i]-wide/2,u,lo,hi)
+    m.quad("Reveal",A(t0,lo,0),A(t0,lo,-deep),A(t1,lo,-deep),A(t1,lo,0))
+    m.quad("Soffit",A(t0,hi,-deep),A(t0,hi,0),A(t1,hi,0),A(t1,hi,-deep))
+    for (_,p,_),(q,_,_) in zip(rows,rows[1:]):
+        m.panel("Cream",e,t0,t1,p,q,-.09)
+        m.rib("Soffit",e,t0,t1,p,q,-deep,-.09,"b")
+        m.rib("Reveal",e,t0,t1,p,q,-deep,-.09,"t")
+    for a,b,count in rows:
+        if count==1:
+            m.panel("Pane",e,t0,t1,a,b,-near)
+            for p,q in ((b-.2,b),(a+.66,a+.73)): m.panel("Joint",e,t0,t1,p,q,-near+.06)
+            continue
+        m.panel("Dark",e,t0,t1,a,b,-deep)
+        m.panel("Cream",e,t0,t1,b-.7,b,-lintel)
+        m.rib("Soffit",e,t0,t1,b-.7,b,-deep,-lintel,"b")
+        m.panel("Joint",e,t0,t1,b-1.8,b-.7,-deep+.07)
+        for k in range(1,5):
+            y = a+(b-1.8-a)*k/5
+            m.panel("Joint",e,t0,t1,y-.03,y+.03,-deep+.07)
+        for i in range(1,n,2):
+            t = (B[i]+B[i+1])/2
+            m.panel("Joint",e,t-.035,t+.035,a,b-1.8,-deep+.13)
 
 
 def white_grid(m, r, north):
-    low, high = (22.35, 96.2) if north else (18.9, 62.1)
+    low, high = 18.9, 96.2 if north else 62.1
     # Rows counted from below: a double storey, then three single ones, repeated.
     floors = [2,1,1,1,2,1,1,1] + ([2,1,1,1,1,1] if north else [])
     h = (high-low-1.26)/sum(floors)
     E = edges(r)
-    mirror = nearest(E,235,-23)
     for e in E:
         # The overlap with the core hides most of the back wall.
-        if (north and e.n[1]>.99) or (not north and e.n[1]<-.99) or e.L<2:
+        if (north and e.n[1]>.99) or (not north and (e.n[1]<-.99 or e.L<5 and e.n[0]>.9)) or e.L<2:
             m.panel("Cream",e,0,e.L,low,high)
-            continue
-        if not north and e is mirror:
-            m.panel("Silver",e,0,e.L,low,high)
-            for t in bays(e.L,1.42)[1:-1]:
-                m.panel("Joint",e,t-.022,t+.022,low,high,.05)
-            for y in bays(high-low,2.05)[1:-1]:
-                m.panel("Joint",e,0,e.L,low+y-.022,low+y+.022,.055)
-            y = low+.59
-            for c in floors[:-1]:
-                y += c*h
-                m.rib("Cream",e,0,e.L,y-.07,y+.07,0,.16,"ftb")
             continue
         n = round((e.L-1)/1.86)
         if north:
-            n = 11 if e.n[1]<-.99 else 10 if e.n[0]>.99 else 7
-        elif e is nearest(E,256,-24):
-            n = 15
-        side = .62 if n>7 else 1.4
-        wide = .52 if n>7 else 1.05
-        cols = cells(np.linspace(side,e.L-side,n+1),wide)
-        y = low+.59
-        for j, count in enumerate(floors):
-            a,b = y+.22,y+count*h-.22
-            depth = 1.05 if count==2 else .55
-            openings(m,e,"Dark" if count==2 else "Glass",cols,a,b,depth,
-                     low if not j else y,high if j==len(floors)-1 else b+.22)
-            for i,(u,v) in enumerate(cols):
-                # A folded cheek narrows every window on its left side.
-                m.quad("Reveal",e.at(v-.17,a,-depth+.03),e.at(v-.17,b,-depth+.03),e.at(v,b,-.02),e.at(v,a,-.02))
-                if count==2:
-                    m.panel("Joint",e,u,v,b-1.1,b,-depth+.049)
-                    for k in range(1,5):
-                        t = a+(b-a)*k/5
-                        m.panel("Joint",e,u,v,t-.028,t+.028,-depth+.09)
-                else:
-                    m.panel("Joint",e,u,v,a+.66,a+.73,-depth+.05)
-            y += count*h
-        for y in (low+.3,(low+high)/2):
-            m.panel("Stone",e,0,e.L,y-.02,y+.02,.04)
+            n = 11 if e.n[1]<-.99 else 10 if e.n[0]>.99 else 8
+        elif abs(e.n[0])>.99:
+            n = 19 if e.n[0]>0 else 20              # 19 counted in drone-46
+        grid(m,e,n,floors,low,high,h)
+        m.panel("Stone",e,0,e.L,low+.28,low+.32,.06)
     m.flat("Cream",r,low,False)
     m.flat("Gravel",offset(r,-.7),high-.35)
     m.wall("Cream",offset(r,-.7),high-.35,high,inward=True)
     m.flat("Cream",r,high,True,[offset(r,-.7)])
-    m.collider(r,low,high)
+    if north: m.collider(r,low,high)
+    else:
+        m.collider(rect(WEST,255.7,-46.2,-9.3),low,high)
+        m.collider(rect(WEST,243,-50.6,-46.2),low,high)
 
 
 TOP = 105
@@ -96,31 +112,33 @@ def core(m):
     """Plain white panels up to 105. Glass strips run unbroken; only the east side opens into frames."""
     for e in edges(CORE):
         east, west, south = e.n[0]>.9, e.n[0]<-.9, e.n[1]>.9
-        low = 6 if west else 15.9
+        low = 6 if west else 61.6 if south else 15.9
         if east:
             # t = 0 lies at the north end, behind the north wing.
-            cols = sorted((c-.85,c+.85) for c in (e.L-5.9-3.4*k for k in range(12)))
-            m.windows(e,"Cream","Glass",cols,[(18.75,94.5)],depth=.42,y0=low,y1=95.6)
+            cols = sorted((c-.85,c+.85) for c in (e.L-5.9-3.4*k for k in range(10)))
+            m.windows(e,"Core","Strip",cols,[(18.75,94.5)],depth=.2,y0=low,y1=95.6)
             f = e.L/52.8
             gaps = sorted((e.L-b*f,e.L-a*f) for a,b in ((4.7,12.9),(14.7,23.2),(24.9,33.4),(35.3,43.9),(45.6,50.7)))
-            m.windows(e,"Cream",None,gaps,[(95.9,103.5)],depth=1,y0=95.6,y1=TOP)
+            m.windows(e,"Core",None,gaps,[(95.9,103.5)],depth=1,y0=95.6,y1=TOP)
             for u,v in gaps:
                 for t in bays(e.L,1.6,u,v)[1:-1]:
                     m.fin("Plant",e,t,.13,95.9,103.5,-.95,-.75,"k")
                 for y in (98.4,101):
                     m.rib("Plant",e,u,v,y-.06,y+.06,-.9,-.78,"ftbk")
         elif west:
-            # One group of six strips between blank walls (ne-10). The north wing hides the first 12 m.
+            # Seven strips, nearly up to the roof (ne-10, ne-19). The north wing hides the first 12 m, the south wing the last 7 m.
             hidden = Edge(*[(x,-81.9) if z>-90 else (x,z) for x,z in (e.p,e.q)])
-            m.panel("Cream",hidden,0,hidden.L,96.2,TOP)
+            m.panel("Core",hidden,0,hidden.L,96.2,TOP)
+            gap = Edge(*[(x,max(z,-82.8)) for x,z in (hidden.p,hidden.q)])      # beside the wing's glass waist
+            m.panel("Core",gap,0,gap.L,15.9,18.95)
             e = Edge(*[(x,-81.9) if z<-90 else (x,z) for x,z in (e.p,e.q)])
             at = lambda z: abs(z-e.p[1])
-            cols = sorted((at(-69.2+3.4*k)-.7,at(-69.2+3.4*k)+.7) for k in range(6))
-            m.windows(e,"Cream","Glass",cols,[(6.7,94.5)],depth=.42,y0=low,y1=TOP)
+            cols = sorted((at(-72.8+3.4*k)-.9,at(-72.8+3.4*k)+.9) for k in range(7))
+            m.windows(e,"Core","Strip",cols,[(6.7,102.8)],depth=.2,y0=low,y1=TOP)
         elif south:
             cols = [(5.2,6.2),(7.5,8.5)]
-            m.windows(e,"Cream","Glass",cols,[(20,91.6)],depth=.42,y0=low,y1=92)
-            m.windows(e,"Cream","Joint",[(1.5,8.6)],[(93,102.9)],depth=.3,y0=92,y1=TOP)
+            m.windows(e,"Core","Strip",cols,[(62.3,91.6)],depth=.2,y0=low,y1=92)
+            m.windows(e,"Core","Joint",[(1.5,8.6)],[(93,102.9)],depth=.3,y0=92,y1=TOP)
             for y in np.arange(93.3,102.8,.5):
                 m.rib("Eave",e,1.5,8.6,y,y+.16,-.28,-.06,"ftb")
             for t in bays(e.L,2.05)[1:-1]:
@@ -129,38 +147,38 @@ def core(m):
         else:
             # Only the crown clears the north wing; one more open frame sits at its east end (drone-06).
             cols = []
-            m.windows(e,"Cream",None,[(e.L-5.6,e.L-1.7)],[(97.4,103.5)],depth=1,y0=95.6,y1=TOP)
+            m.windows(e,"Core",None,[(e.L-5.6,e.L-1.7)],[(97.4,103.5)],depth=1,y0=95.6,y1=TOP)
             for t in (e.L-2.7,e.L-3.65,e.L-4.6): m.fin("Plant",e,t,.13,97.4,103.5,-.95,-.75,"k")
         for u,v in cols:
-            y0 = 6.7 if west else 18.75
-            top = 91.6 if south else 94.5
+            y0 = 6.7 if west else 62.3 if south else 18.75
+            top = 91.6 if south else 102.8 if west else 94.5
             for y in bays(top-y0,2.15)[1:-1]:
-                m.panel("Joint",e,u,v,y0+y-.037,y0+y+.037,-.36)
+                m.panel("Joint",e,u,v,y0+y-.037,y0+y+.037,-.13)
         for y in np.arange(low+4,TOP-1,4.35):
-            spans = [0]+[q for c in cols for q in c]+[e.L] if (south and y<91) or (not south and y<95) else [0,e.L]
+            spans = [0]+[q for c in cols for q in c]+[e.L] if y<(91 if south else 102.8 if west else 95) else [0,e.L]
             if y>92 and (east or south) or y<97 and not (east or south or west): continue
             if y>97 and not (east or south or west): spans = [0,e.L-6.2]
             for u,v in zip(spans[::2],spans[1::2]):
                 m.panel("Eave",e,u,v,y-.03,y+.03,.05)
     # Long plant well behind the frames, open to the sky.
-    pit = rect(246.9,252.5,-91.4,-41.5)
+    pit = rect(246.9,252.5,-91.4,-47.6)
     m.flat("Roof",CORE,TOP,True,[pit])
     m.wall("Eave",pit,95.6,TOP,inward=True)
     m.flat("Shadow",pit,95.6)
-    m.flat("Cream",rect(252.45,253.4,-92,-40),103.5,False)
-    for z in np.arange(-88,-42,7.6):
+    m.flat("Core",rect(252.45,253.4,-92,-46),103.5,False)
+    for z in np.arange(-88,-48,7.6):
         m.beam("Plant",(246.9,104.4,z),(252.5,104.4,z),.42,caps=False)
     for z in np.arange(-90.5,-62,1.15):
         m.block("Plant",249.7,251,103.9,104.4,z,z+.5)
-    e = Edge((249.6,-64),(249.6,-42))
+    e = Edge((249.6,-70),(249.6,-48))
     for i in range(6):
         condenser(m,e,2+3.3*i,0,102.3,2.3,1.4)
-    m.moulding("Cream",CORE,[(0,TOP),(0,TOP+.42),(-.55,TOP+.42),(-.55,TOP)])
+    m.moulding("Core",CORE,[(0,TOP),(0,TOP+.42),(-.55,TOP+.42),(-.55,TOP)])
     m.collider(CORE,6,TOP)
     plan = lambda x,z: (x,z)
     solar(m,plan,TOP,[(243.4,245.9,-91,-77.2,2,8),(241.3,242.7,-84,-73,1,6),(238.1,243.6,-57,-46,5,7),(239.9,242.3,-63,-57.6,2,3),(235.9,236.9,-69,-57,1,8)])
     m.block("Plant",237.6,241.8,TOP,TOP+.75,-90,-87.2)
-    m.block("Stone",243.6,246,TOP,TOP+.5,-75,-45)
+    m.block("Stone",243.6,246,TOP,TOP+.5,-75,-46)
     crane(m,(239.4,-70),(239.4,-86.5),TOP)
 
 
@@ -357,13 +375,13 @@ def block_l(m):
 
 def plinth(core_x):
     return ccw([(234,-81),(234,-101.4),(258,-101.4),(258,-75.2),(309.4,-75.2),pq(234.2,457.5),pq(251.4,457.5),
-                pq(251.4,446.4),pq(264.2,446.4),(318,-53.8),(255.7,-53.8),(255.7,-9.3),(235,-9.3),(235,-37.5),
-                (core_x,-37.5),(core_x,-81)])
+                pq(251.4,446.4),pq(264.2,446.4),(318,-53.8),(255.7,-53.8),(255.7,-9.3),(WEST,-9.3),(WEST,-50.6),
+                (core_x,-50.6),(core_x,-81)])
 
 
 def podium(m):
     # The core stands in front of the stone storey on the west side, so that ring stays behind it.
-    r, low = plinth(236), plinth(233.9)
+    r, low = plinth(236), plinth(WEST)
     er = edges(r)
     diag = nearest(er,327.6,-93.4)
     north = nearest(er,246,-101)
@@ -385,18 +403,18 @@ def podium(m):
     m.flat("Roof",offset(r,-1),15.9)
     cornice(m,r,15.16,.74,1.13)
     m.collider(r,5.84,15.9)
-    for ring,high in [(NORTH,22.35),(SOUTH,18.9)]:
-        waist = offset(ring,-.82)
+    for ring,back in [(NORTH,.82),(SOUTH,.9)]:
+        waist, high = offset(ring,-back), 18.9
         for e in edges(waist):
             curtain(m,e,"Glass" if e.n[1]<-.99 else "Green","Joint",0,e.L,15.9,high,0,1.51,3.28)
-        m.collider(waist,15.9,high)
-    cornice(m,SOUTH,18.45,.45,.67)
+            m.panel("Joint",e,0,e.L,16.9,16.96,.12)             # one pane high, with a low transom (drone-46)
+        m.collider(waist if ring is NORTH else rect(WEST+.9,254.8,-46.2,-10.2),15.9,high)
     # Lower floors sit behind the podium overhang. The curved turn at
     # the rear has a deeper return and a projecting canopy at the corner.
     storefront = offset(low,-1.26)
     E = edges(storefront)
     for e in E:
-        west = e.n[0]<-.99 and e.L>34
+        west = e is nearest(E,WEST,-66)
         mall(m,e,5.84,restaurant=e is nearest(E,287,-54),undercroft=west)
     m.collider(storefront,0,5.84)
     basement(m,offset(storefront,-.42))
@@ -426,16 +444,16 @@ def podium(m):
 
 def roofs(m):
     # South wing: gravel terrace toward the spine, glazed penthouse against the core.
-    pent = rect(236.8,254,-38,-23.6)
+    pent = rect(236.8,254,-43.9,-27)
     for e in edges(pent):
         curtain(m,e,"Glass","Joint",0,e.L,61.7,66.9,0,1.6,2.6)
         for t in (.45,e.L-.45): m.fin("Cream",e,t,.9,61.7,66.9,0,.12)
     lid(m,"Roof",pent,67.8,.5,1.5,rise=.95,fascia="Cream")
     m.collider(pent,61.7,67.8)
-    e = nearest(edges(pent),245,-23.6)
+    e = nearest(edges(pent),245,-27)
     for i in range(4): condenser(m,e,3+i*3.6,-7.5,67.8,2.21)
-    m.block("Plant",239,250,67.8,68.7,-29,-27.4)
-    crane(m,(251,-34),(238.5,-34),67.8)
+    m.block("Plant",239,250,67.8,68.7,-32.4,-30.8)
+    crane(m,(251,-38),(238.5,-38),67.8)
     # L: the plant storey stands back behind posts under one oversailing slab.
     screen = offset(EL,-2.9)
     louvres(m,screen,63.93,69.7,.6)
@@ -467,7 +485,11 @@ def build():
     m.mat("Cream","Concrete",(225,222,214))
     m.mat("Glass","Glass",(112,134,142),.14)
     m.mat("Green","Glass",(70,96,93),.12)
-    m.mat("Reveal","Concrete",(170,167,160))
+    m.mat("Reveal","Concrete",(188,183,173))
+    m.mat("Soffit","Concrete",(116,112,105))
+    m.mat("Core","Concrete",(184,183,183))
+    m.mat("Pane","Glass",(104,118,120),.15)
+    m.mat("Strip","Glass",(42,76,74),.1)
     m.mat("Dark","Glass",(52,62,66),.1)
     m.mat("Silver","Glass",(136,150,156),.25)
     m.mat("Mauve","SmoothPlastic",(150,134,132))

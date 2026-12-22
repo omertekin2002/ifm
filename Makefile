@@ -1,6 +1,6 @@
 PLACE ?= IFM.rbxl
 
-.PHONY: build watch serve studio-diff web web-deploy
+.PHONY: build watch serve studio-diff web web-model web-deploy collision
 
 WEB_PYTHON ?= $(HOME)/.cache/ifm-dem/venv/bin/python
 
@@ -25,9 +25,17 @@ studio-diff:
 	diff -ruN -x '*.meta.json' -x .DS_Store src "$$tmp/src" || test $$? -eq 1
 
 # The web page: same model files as Roblox, packed for the browser. Output in web/dist.
-web:
+web: web-model
+	cd web && npm run build
+
+web-model:
 	$(WEB_PYTHON) -I web/build/convert.py
-	cd web && npm ci --no-fund --no-audit && npm run pack && npm run build
+	cd web && npm ci --no-fund --no-audit && npm run pack
+
+# Invisible floors and walls for Roblox, from the packed model, then compared with what is drawn.
+collision:
+	node --max-old-space-size=2200 tools/campus/collision.mjs
+	node tools/campus/collision.test.mjs
 
 web-deploy: web
 	sh web/build/deploy.sh

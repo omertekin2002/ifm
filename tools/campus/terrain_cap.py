@@ -12,7 +12,7 @@ DIR = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path
 GROUND = ('Roads', 'GroundSW1', 'GroundSW2', 'GroundN', 'GroundE', 'GroundWest', 'PlazaDeck', 'ZiraatGate')
 # Roblox draws terrain further than a few metres away with coarser blocks, which rise well above the real surface on slopes.
 # So the ground is buried DEEP under paving and roads, and only EDGE deep along their outer rim, where a step would show. Players walk
-# on the tiles of floor_tiles.py.
+# on the boxes of collision.mjs.
 ST, DEEP, EDGE, X0, X1, Z0, Z1 = .5, 3.0, .3, -620, 640, -380, 380
 W, H = int((X1 - X0) / ST), int((Z1 - Z0) / ST)
 

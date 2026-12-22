@@ -1,5 +1,5 @@
 --!strict
--- Places the exported models (assets/models/*.py): meshes, invisible collision solids, lettering and trees.
+-- Places the exported models (assets/models/*.py): meshes, lettering and trees, and the invisible floors and walls people meet.
 local AssetService = game:GetService("AssetService")
 local wb = script.Parent
 local Kit = require(wb.Kit)
@@ -39,41 +39,10 @@ local function meshPart(o: any, mat: any, model: string): MeshPart
 	p.CastShadow = mat.shadow and mat.transparency < 0.3 and not FAR[model]
 	p.Anchored = true
 	p.CanTouch = false
-	-- players collide with the coarse solids and the floor tiles instead of the detailed meshes
+	-- players collide with FloorData and WallData instead: Roblox simplifies the shape of long meshes too much
 	p.CanCollide = false
 	p.CanQuery = false
 	return p
-end
-
--- A solid for players: rectangles become one block, any other outline is cut into prisms.
-local function collider(parent: Instance, c: any)
-	local r = c.ring
-	local h = c.y1 - c.y0
-	if h <= 0.01 or #r < 3 then
-		return
-	end
-	if #r == 4 then
-		local ux, uz = r[2][1] - r[1][1], r[2][2] - r[1][2]
-		local vx, vz = r[3][1] - r[2][1], r[3][2] - r[2][2]
-		local wx, wz = r[4][1] - r[3][1], r[4][2] - r[3][2]
-		local lu, lv = math.sqrt(ux * ux + uz * uz), math.sqrt(vx * vx + vz * vz)
-		if lu > 0.01 and lv > 0.01 and math.abs(ux * vx + uz * vz) < 0.02 * lu * lv and math.abs(ux + wx) + math.abs(uz + wz) < 0.05 * lu + 0.05 then
-			local p = Kit.block(parent, "concrete", lu, h, lv, (r[1][1] + r[3][1]) / 2, (c.y0 + c.y1) / 2, (r[1][2] + r[3][2]) / 2, math.deg(math.atan2(uz, ux)))
-			ghost(p)
-			p.CanCollide = true
-			p.CanQuery = true
-			return
-		end
-	end
-	local before = #parent:GetChildren()
-	Kit.volume(parent, "concrete", r, c.y0, c.y1)
-	for i, p in parent:GetChildren() do
-		if i > before and p:IsA("BasePart") then
-			ghost(p)
-			p.CanCollide = true
-			p.CanQuery = true
-		end
-	end
 end
 
 local function sign(parent: Instance, s: any)
@@ -109,28 +78,22 @@ local function sign(parent: Instance, s: any)
 	p.Parent = parent
 end
 
--- Exact invisible floor of roads, pavements and lawns (tools/campus/floor_tiles.py). Collision shapes of the long ground meshes
--- themselves are too coarse: players would float above the road or sink into it.
-function Models.floor(parent: Instance): number
-	local old = parent:FindFirstChild("Floor")
+-- Runs `make` for every record of the generated modules in a folder: numbers separated by commas, records by spaces.
+local function records(parent: Instance, name: string, folder: Instance, make: ((number) -> number) -> Part): number
+	local old = parent:FindFirstChild(name)
 	if old then
 		old:Destroy()
 	end
-	local root = Kit.model(parent, "Floor")
+	local root = Kit.model(parent, name)
 	local n = 0
-	for _, module in wb.FloorData:GetChildren() do
+	for _, module in folder:GetChildren() do
 		local group = Kit.model(nil, module.Name)
 		for row in string.gmatch(require(module) :: any, "%S+") do
 			local t = string.split(row, ",")
-			local function v(i: number): number
+			local p = make(function(i: number): number
 				return tonumber(t[i]) :: number
-			end
-			local right = Vector3.new(1, v(6) / 1000, 0).Unit
-			local up = Vector3.new(0, v(7) / 1000, 1):Cross(right).Unit
-			local p = Instance.new("Part")
-			p.Name = "Floor"
-			p.Size = Vector3.new(v(4) / 100, 0.4, v(5) / 100) * M
-			p.CFrame = CFrame.fromMatrix(Vector3.new(v(1), v(2), v(3)) / 100 * M - up * 0.2 * M, right, up)
+			end)
+			p.Name = name
 			ghost(p)
 			p.Parent = group
 			n += 1
@@ -145,9 +108,31 @@ function Models.floor(parent: Instance): number
 	return n
 end
 
+-- What people stand on and bump into, worked out from the drawn meshes by tools/campus/collision.mjs.
+function Models.floor(parent: Instance): number
+	return records(parent, "Floor", wb.FloorData, function(v)
+		local right = Vector3.new(1, v(6) / 1000, 0).Unit
+		local up = Vector3.new(0, v(7) / 1000, 1):Cross(right).Unit
+		local p = Instance.new("Part")
+		p.Size = Vector3.new(v(4) / 100, 0.4, v(5) / 100) * M
+		p.CFrame = CFrame.fromMatrix(Vector3.new(v(1), v(2), v(3)) / 100 * M - up * 0.2 * M, right, up)
+		return p
+	end)
+end
+
+function Models.walls(parent: Instance): number
+	return records(parent, "Wall", wb.WallData, function(v)
+		local p = Instance.new("Part")
+		p.Size = Vector3.new(v(3), v(6) - v(5), v(4)) / 100 * M
+		local along = Vector3.new(v(7), 0, v(8)).Unit
+		p.CFrame = CFrame.fromMatrix(Vector3.new(v(1), (v(5) + v(6)) / 2, v(2)) / 100 * M, along, Vector3.yAxis)
+		return p
+	end)
+end
+
 -- Builds the named models, or every model there is data for. Needs Studio (mesh parts, leaf textures).
 function Models.build(parent: Instance, only: { [string]: boolean }?): { [string]: number }
-	local count = { meshes = 0, colliders = 0, signs = 0, trees = 0 }
+	local count = { meshes = 0, signs = 0, trees = 0 }
 	local queue, failed, running = {}, {}, 0
 	local wantsTrees = false
 	for _, module in wb.ModelData:GetChildren() do
@@ -160,16 +145,6 @@ function Models.build(parent: Instance, only: { [string]: boolean }?): { [string
 			local m = Kit.model(parent, module.Name)
 			for _, o in d.meshes do
 				table.insert(queue, { o = o, mat = d.materials[o.key], m = m, name = module.Name })
-			end
-			if #d.colliders > 0 then
-				local c = Kit.model(m, "Collision")
-				for i, q in d.colliders do
-					collider(c, q)
-					if i % 60 == 0 then
-						task.wait()
-					end
-				end
-				count.colliders += #d.colliders
 			end
 			for _, s in d.signs do
 				sign(m, s)

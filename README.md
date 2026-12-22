@@ -107,11 +107,11 @@ level). The ring road is 6.9 m lower, at +77.00 m. One stud is 0.28 m.
 | Module | Contents |
 | --- | --- |
 | `Campus.luau` | Entry point: terrain, models, floor, spawn, lighting |
-| `Models.luau` | Creates meshes, collision solids, lettering and trees; colours matched to photos |
+| `Models.luau` | Creates meshes, lettering, trees and the invisible floors and walls |
 | `Ground.luau` | Writes the smooth terrain |
 | `Trees.luau` | Clones the tree meshes |
-| `Kit.luau` | Blocks and prisms for the invisible collision solids |
-| `ModelData/`, `TerrainData`, `CoverData`, `FloorData/`, `TreeMeshes` | Generated; don't edit by hand |
+| `Kit.luau` | Scale and small helpers |
+| `ModelData/`, `TerrainData`, `CoverData`, `FloorData/`, `WallData/`, `TreeMeshes` | Generated; don't edit by hand |
 
 Run it from the command bar or MCP `execute_luau` (about two minutes):
 
@@ -140,8 +140,8 @@ The builder replaces everything under `Workspace.IFC` and rewrites Terrain. Pass
 4. Rebuild the model in Studio. Roblox stores the meshes turned 180° about the
    vertical axis; the builder turns them back.
 
-Changes to collision solids, lettering or trees need no upload, only steps 1 and
-4 with `gen_models.py` in between. Colours matched in Studio are in
+Changes to lettering or trees need no upload, only steps 1 and 4 with
+`gen_models.py` in between. Colours matched in Studio are in
 `assets/looks.json`, which the web page uses too.
 
 Trees are twelve uploaded meshes listed in `assets/tree-manifest.json`. To change
@@ -162,14 +162,22 @@ These steps need reference files that aren't in this repo:
    Roblox draws distant terrain with coarse blocks that would stick out.
 3. `landcover.py` finds grass, soil, paving, houses and trees of the wider city.
 4. `gen_site.py` writes `TerrainData.luau` and `CoverData.luau`.
-5. `floor_tiles.py` writes `FloorData/`: about 25,000 invisible tiles that
-   players walk on. Roblox simplifies the collision shape of long ground meshes
-   so much that players would float or sink, so those meshes don't collide.
+5. `make web-model` packs the model for the browser, and `make collision` works
+   out from it what players stand on and bump into: `FloorData/` and
+   `WallData/`, about 140,000 invisible boxes. Close Studio first on a laptop
+   with little memory: both together can use it all up.
 
-Repeat steps 2, 4 and 5 after changing a ground model. To check the floor, put
-the `FloorCheck.luau` from `floor_surface.py` next to the builder, compare its
-heights with raycasts in Studio in both directions, too low and too high, and
-delete it again.
+Roblox simplifies the collision shape of long meshes so much that players would
+float or sink, so the drawn meshes don't collide. `collision.mjs` walks a
+visitor over the drawn triangles instead, keeps the floors that can be reached
+and puts thin walls where something drawn is in the way. It is exact on the
+campus and coarser with distance (`ZONES`). The hollow space under the plaza is
+closed. `collision.test.mjs` compares the result with the drawn model, too low
+and too high, passed through and stopped by nothing. It also walks thousands of
+kilometres over the generated boxes alone and counts how often somebody drops
+through a drawn floor. It runs without Studio.
+
+Repeat steps 2, 4 and 5 after changing a model people can walk up to.
 
 ### Judging the look
 
@@ -211,8 +219,8 @@ files on the laptop, so GitHub can't build the page itself. Set `CHROMIUM` to a
 browser binary if Playwright's own isn't installed. Views, starting spots for
 walking and building names are in `web/src/places.js`.
 
-People on foot collide with the drawn triangles themselves (`web/src/body.js`),
-not with the floor tiles and solids made for Roblox. Loose plants and barrier
+People on foot collide with the drawn triangles themselves (`web/src/body.js`).
+Loose plants and barrier
 arms let them pass: see `SOFT` and `arms` in `web/build/convert.py`.
 
 ## Alternative two-way workflow

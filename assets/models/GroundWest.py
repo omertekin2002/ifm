@@ -18,9 +18,9 @@ for k, a in dict(
     Burgundy=("Pavement", (124, 88, 84)), Grass=("Grass", (92, 120, 58)), Hedge=("LeafyGrass", (50, 72, 38)), Leaf=("LeafyGrass", (60, 85, 45)), LeafDark=("LeafyGrass", (43, 63, 33)),
     Gold=("LeafyGrass", (136, 126, 54)), GoldTip=("LeafyGrass", (204, 172, 70)), Box=("LeafyGrass", (50, 74, 38)), Silver=("LeafyGrass", (134, 148, 128)), Bloom=("LeafyGrass", (112, 34, 38)), Rust=("LeafyGrass", (118, 70, 46)), Wire=("Metal", (34, 82, 62)), Blade=("Metal", (146, 147, 150)), Bright=("LeafyGrass", (224, 184, 62)), Soil=("Ground", (92, 70, 56)),
     White=("SmoothPlastic", (236, 237, 235)), Precast=("Concrete", (180, 173, 167)), Shade=("Concrete", (162, 155, 149)), Diamond=("Concrete", (208, 203, 193)), Render=("Concrete", (176, 170, 169)), Taupe=("Metal", (140, 124, 124)), Planter=("Concrete", (188, 188, 184)),
-    Hut=("Metal", (104, 106, 100)), HutRoof=("Concrete", (150, 150, 146)), HutGlass=("Glass", (44, 54, 56), .16), Steel=("Metal", (176, 180, 182)), Pole=("Metal", (46, 51, 60)), Timber=("Wood", (170, 92, 48)),
+    Hut=("Metal", (104, 106, 100)), HutRoof=("Concrete", (150, 150, 146)), HutGlass=("Glass", (44, 54, 56), .16), Steel=("Metal", (176, 180, 182)), Pole=("Metal", (46, 51, 60)), Timber=("Wood", (170, 92, 48)), Oak=("WoodPlanks", (122, 86, 58)), Wine=("SmoothPlastic", (112, 26, 32)), Pane=("Glass", (112, 126, 140), .2),
     Verge=("LeafyGrass", (92, 108, 56)), VergeDry=("LeafyGrass", (128, 112, 66)), VergeLight=("LeafyGrass", (104, 122, 60)),
-    Slat=("WoodPlanks", (108, 78, 54)), Cream=("Metal", (212, 202, 172)), Pale=("Metal", (192, 192, 187)), Shutter=("Metal", (172, 167, 154)), JointLine=("SmoothPlastic", (128, 125, 118)), Red=("SmoothPlastic", (196, 42, 38)), Blue=("SmoothPlastic", (44, 84, 160)), Yellow=("SmoothPlastic", (226, 176, 48))).items(): m.mat(k, *a, smooth=75 if k in ("Hedge", "Box", "Gold", "Silver") else 0)
+    Slat=("WoodPlanks", (62, 45, 35)), Cream=("Metal", (212, 202, 172)), Pale=("Metal", (192, 192, 187)), Shutter=("Metal", (172, 167, 154)), JointLine=("SmoothPlastic", (128, 125, 118)), Red=("SmoothPlastic", (196, 42, 38)), Blue=("SmoothPlastic", (44, 84, 160)), Yellow=("SmoothPlastic", (226, 176, 48))).items(): m.mat(k, *a, smooth=75 if k in ("Hedge", "Box", "Gold", "Silver") else 0)
 m.mat("Clear", "Glass", (150, 180, 172), .04, .8, shadow=False); m.mat("Lit", "Neon", (255, 214, 150)); m.mat("Sign", "Neon", (226, 40, 44)); m.mat("Void", "SmoothPlastic", (44, 45, 47))
 rnd = random.Random(11); RT = sqrt(2); XZ = lambda p, q: ((p - q) / RT, (p + q) / RT)          # p along the prow, q outward from it
 
@@ -74,7 +74,8 @@ _P = {}
 for x, z in _edge: _P[(round(x, 1), round(z, 1))] = pave(x, z)
 for x, z, y in ((-499, 62, -6.75), (-492, 63, -6.6), (-478, 63.5, -6.15), (-466, 64.5, -5.8), (-458, 70, -5.6), (-462, 84, -5.6), (-455, 95, -5.6), (-430, 120, -5.6), (-450, 70, -5.6), (-450, 88, -5.6), (-440, 100, -5.6), (-492, 73, -7.15), (-489.5, 90, -7.9), (-486, 108, -8.55),
                 (-483, 121, -8.95), (-475, 137, -9.45), (-466, 145, -9.8), (-463, 131, -9.1), (-458, 120, -8.55), (*XZ(-241, 400), -8.3), (*XZ(-245, 401), -8.3), (*XZ(-237, 401), -8.3), (*XZ(-241, 407), -8.35), (-450, 143, -9.95), (-446, 154, -10.3), (-440.5, 138, -9.35), (*XZ(-212, 400), -8.0), (*XZ(-212, 386), -6.6), (*XZ(-212, 374), -5.6), (*XZ(-212, 362), -5.6),
-                (-499, 29, -5.95), (-486, 29, -6.0), (-474, 29, -6.15), (-503, 6, -5.55), (-492, 10, -5.6), (-478, 14, -5.7), (-488, -4, -5.65), (-503, -29, -4.9), (-487, -36, -4.75), (-478, -42, -4.55), (-466, -48, -4.6), (-500, -14, -5.2), (-484, -26, -5.0), (-496, 52, -6.45), (-470, 53, -5.9), (-444, 152, -10.2), (-432, 152, -10.0), (-430, 147, -9.7)): _P[(x, z)] = y
+                (-499, 29, -5.95), (-486, 29, -6.0), (-474, 29, -6.15), (-503, 6, -5.55), (-492, 10, -5.6), (-478, 14, -5.7), (-488, -4, -5.65), (-503, -29, -4.9), (-487, -36, -4.75), (-478, -42, -4.55), (-466, -48, -4.6), (-500, -14, -5.2), (-484, -26, -5.0), (-496, 52, -6.45), (-470, 53, -5.9), (-444, 152, -10.2), (-432, 152, -10.0), (-430, 147, -9.7),
+                *((*XZ(t - 258.4, 389 - d), -5.6) for t in (2, 12, 22, 32, 39.5) for d in (-2.6, 2, 8, 14, 20))): _P[(x, z)] = y          # street and hall under the prow are level
 _s = RBFInterpolator(np.array(list(_P)), np.array(list(_P.values())), kernel="linear", smoothing=.02)
 _gx, _gz = np.arange(-516, -376, 1.0), np.arange(-60, 172, 1.0); _g = _s(np.array([(x, z) for x in _gx for z in _gz])).reshape(len(_gx), len(_gz))
 _t = np.array([[max(terrain(x + i, z + j) for i in (-2, 0, 2) for j in (-2, 0, 2)) + .24 for z in _gz] for x in _gx]); _i = RegularGridInterpolator((_gx, _gz), np.maximum(_g, _t), bounds_error=False, fill_value=None)
@@ -220,6 +221,15 @@ def fascia(path, lo=-2.1, hi=.3, key="White", inner=.32, glass=.75, pitch=3.0, c
     collide(m, coarse(path), inner, lo, hi + (glass or 0))
 
 
+def band(path, lo=-2.1, hi=.3, key="White", inner=.45, glass=.75, pitch=3.0):
+    """Deck edge: one smooth band with hairline upright joints, broad coping, glass above set back from the edge. The soffit closes it below."""
+    sheet(m, key, path, lo, hi); back = shifted(path, -inner); sheet(m, key, back[::-1], -.02, hi)
+    for a, b, c, d in zip(path, path[1:], back[1:], back): m.poly(key, [(p[0], hi, p[1]) for p in (a, b, c, d)], True)
+    panels(key, path, lo, hi, pitch, "Shade")
+    if glass: rail(m, shifted(path, -.3), lambda x, z: hi, glass)
+    collide(m, coarse(path), inner, lo, hi + (glass or 0))
+
+
 def skin(key, path, lo, hi=.3, line="JointLine", pitch=4.0, inner=.3, back=True):
     """Solid wall under the deck edge with its upstand."""
     sheet(m, key, path, lo, hi)
@@ -271,20 +281,9 @@ def mast_(x, z, y, h=5.9, yaw=0.0):
     for i in range(6): t = y + h - .75 - .27 * i; e = E[(0, 2, 1, 3)[i % 4]]; m.rib("Pole", e, .055, .215, t - .08, t + .08, 0, .15, "flrtb")
 
 
-def flag_(x, z, y, h, kind, yaw=20.0):
-    """Pole with a narrow flag hanging in folds: the national one, or white with the centre's blue emblem."""
-    flagpole(m, x, z, y, h, None); c, s = cos(radians(yaw)), sin(radians(yaw)); red = kind == "Red"; W_, H, n = (1.35, 1.75, 6) if red else (.8, 1.75, 4)
-    P = lambda u, v, o=0.0: (x + c * (.06 + u * W_) - s * (.13 * sin(u * 8) + o), y + h - .2 - v * H - .5 * u ** 1.5, z + s * (.06 + u * W_) + c * (.13 * sin(u * 8) + o))
-    for i in range(n): q = [P(i / n, 1), P((i + 1) / n, 1), P((i + 1) / n, 0), P(i / n, 0)]; m.quad(kind, *q); m.quad(kind, *q[::-1])
-    for o, g in ((.035, 1), (-.035, -1)):
-        def put(key, *q): m.quad(key, *(q if g < 0 else q[::-1])) if len(q) == 4 else m.tri(key, *(q if g < 0 else q[::-1]))
-        if red:
-            O, I = [(.36 + .2 * cos(t), .5 + .16 * sin(t)) for t in np.linspace(.62, tau - .62, 9)], [(.41 + .16 * cos(t), .5 + .128 * sin(t)) for t in np.linspace(.78, tau - .78, 9)]
-            for a, b, c_, d in zip(O, O[1:], I[1:], I): put("White", P(*a, o), P(*b, o), P(*c_, o), P(*d, o))
-            T_ = [(.66 + r * cos(k * pi / 5) * 1.25, .5 + r * sin(k * pi / 5)) for k, r in enumerate([.085, .035] * 5)]
-            for a, b in zip(T_, T_[1:] + T_[:1]): put("White", P(.66, .5, o), P(*a, o), P(*b, o))
-        else:
-            for v0, v1 in ((.3, .52), (.56, .62)): put("Blue", P(.28, v0, o), P(.75, v0, o), P(.75, v1, o), P(.28, v1, o))
+def flag_(x, z, y, h, kind, yaw=None):
+    """Pole with the national flag, or a white one: the centre's on the first pole of a group, the wealth fund's on the last (west-04). The wind comes from flags.py."""
+    flagpole(m, x, z, y, h, "Turkey" if kind == "Red" else "Fund" if x in (-500.2, -434.2) else "Centre", hoist=1.75 if kind == "Red" else 1.4)
 
 
 def cage(poly, level, h=2.05, gate=None):
@@ -467,7 +466,12 @@ def portal():
 
 
 # ---- 2. streets, roundabout, roadside strips ------------------------------------------------------------------------
-UND = under(edge(14, 19), 8.5); UNOTCH = under(edge(19, 21), 9); USW = under(edge(5, 7), 8); UPORT = under(edge(3, 4), 7)
+PT = lambda t, d: Eprow.plan(Eprow.L - t, -d)                                         # under the prow: t from its west corner along the front, d inward from the fascia
+SHOPS = 19.6                                                                           # depth of the shop front behind the fascia (west-19: slats and light lines end there)
+_box = lambda t0, t1, d0, d1: Polygon([PT(t0, d0), PT(t1, d0), PT(t1, d1), PT(t0, d1)])
+WB = PT((-451.2 - PT(0, 29.6)[0]) / (PT(1, 0)[0] - PT(0, 0)[0]), 29.6)                      # bend of the recessed wall, 3.2 m behind the band; from here a passage runs to the ramp (aerial 2025)
+HALL = _box(-1.5, 43.4, -1, SHOPS).intersection(DECK); UND = max(polys(unary_union([Polygon([PT(-6.3, 16), PT(-6.3, 29.6), WB, (WB[0], 47.48), (-456, 47.48), (-456, 62), PT(-22, 16)]).buffer(0), _box(-6.4, -1.4, 16, SHOPS)]).intersection(DECK).union(HALL).buffer(0)), key=lambda p: p.area); UNOTCH = max(polys(_box(43.4, 55.9, 12, SHOPS).intersection(DECK)), key=lambda p: p.area)
+USW = under(edge(5, 7), 8); UPORT = under(edge(3, 4), 7)
 BOX = box(-499.4, 17.4, -470, 37.9).difference(DECK); RAMPZ = box(-497.5, 37.9, -420, 47.44).difference(DECK)
 ENC = box(-487.5, 47.44, -454.3, 58.4)
 TERR = Polygon([XZ(-208, 368), XZ(-208, 391), XZ(-199.2, 391), Ew, *ROADLEG, (-385, 100), (-405.5, 100)]).difference(DECK)
@@ -537,8 +541,8 @@ def streets():
     kerbside = kerbside.difference(Polygon(W([(-500, 98), (-488, 98), (-488, 106), (-500, 106)], 2, True)))
     kerbside = kerbside.union(box(-437, 155.5, -385, 161).difference(Polygon([(-440.4, 157.2), (-437, 157.2), (-433.4, 152.8), (-434.8, 151.2), (-439, 153)]))); q = G.lay("Slab", kerbside, step=4.5); joints(m, q.buffer(-.04), S, (3.2, 1.05), 0)
     # pale paving in front of the enclosure and under the zigzag of the deck
-    pale = Polygon(W([(-470, 58), (-441, 55), (-430, 66), (-434, 84), (-440, 85), (-446, 75.4), (-458, 62), (-461, 59.8), (-470, 59.6)], 2, True)).buffer(0).union(UND.intersection(LineString(edge(14, 17)).buffer(9))); q = G.lay("Slab", pale); joints(m, q.buffer(-.04), S, (4, 2), 45)
-    G.lay("Slab", UND.difference(PRW.buffer(4.6)), .12, "White")
+    q = G.lay("Slab", HALL.intersection(_box(-2, 42.1, 1.0, SHOPS)), .12, "White"); joints(m, q.buffer(-.04), lambda x, z: S(x, z) + .12, (2.4, 1.2), 45)      # floor of the hall under the prow
+    pale = Polygon(W([(-470, 58), (-441, 55), (-430, 66), (-434, 84), (-440, 85), (-446, 75.4), (-458, 62), (-461, 59.8), (-470, 59.6)], 2, True)).buffer(0).union(UND.intersection(LineString(edge(14, 17)).buffer(9))).union(UND.intersection(box(-456, 47, WB[0] + .1, 62))); q = G.lay("Slab", pale); joints(m, q.buffer(-.04), S, (4, 2), 45)
     mouth = box(-497, 47.4, -487.5, 58.4).union(box(-512, 47.4, -497, 58.4)); q = G.lay("Slab", mouth, .12, "Granite")
     G.lay("Setts", SLOT.intersection(region), step=3.0); q = G.lay("Setts", G.rest, step=4.0)
     # white cubes scattered through the setts
@@ -604,45 +608,101 @@ def vent_house(r, y, h, green=.7):
 
 # ---- 3. prow and covered street ---------------------------------------------------------------------------------------
 def prow():
-    p = edge(14, 19); Y = -2.1; floor = -5.6
-    fascia(p, Y, .3); m.poly("White", [(x, Y + .02, z) for x, z in ringof(UND.exterior)], False)
-    strip = UND.intersection(PRW.buffer(8.6, cap_style=2)).buffer(-.35)                    # timber soffit over the shopping front
-    for s in polys(strip):
-        m.poly("Slat", [(x, Y - .03, z) for x, z in ringof(s.exterior)], False)
-        for k in np.arange(.35, 8.2, .42):
-            for l in lines_in(LineString([Eprow.plan(0, -k), Eprow.plan(Eprow.L, -k)]), s): m.beam("Void", (l[0][0], Y - .07, l[0][1]), (l[-1][0], Y - .07, l[-1][1]), .1, .06, False)
-        for i, t in enumerate(np.arange(1.6, Eprow.L - 2, 1.75)):                       # warm lines, bent like brackets
-            bow = 1.0 + .5 * sin(i * 1.7); c = [Eprow.at(t + bow * sin(pi * k / 6), Y - .14, -.9 - 5.4 * k / 6) for k in range(7)]
-            for a, b in zip(c, c[1:]):
-                if s.contains(Point(a[0], a[2])) and s.contains(Point(b[0], b[2])): m.beam("Lit", a, b, .07, .05, False)
-    for i in range(6):                                                                     # six slim piers at the front
-        t = 1.2 + i * (Eprow.L - 2.4) / 5; r = [Eprow.plan(t - .55, -.12), Eprow.plan(t + .55, -.12), Eprow.plan(t + .55, -1.1), Eprow.plan(t - .55, -1.1)]; m.wall("White", r, floor - .4, Y); m.collider(r, floor, Y)
-    for w in back_wall(UND):
-        sheet(m, "White", w, floor - .3, Y + .02); collide(m, coarse(w), .3, floor, Y)
-        for a, b in zip(w, w[1:]):
-            e = Edge(a, b); mid = Point(e.plan(e.L / 2))
-            if e.L < 3: continue
-            if PRW.distance(mid) < 9.2 and abs(e.u[0] * Eprow.u[0] + e.u[1] * Eprow.u[1]) > .9:       # shopfronts with a dark head
-                B = bays(e.L, 4.6)
-                for j, (t0, t1) in enumerate(zip(B, B[1:])):
-                    m.panel("HutGlass", e, t0 + .18, t1 - .18, floor + .12, Y - .95, .04); m.rib("Void", e, t0, t1, Y - .95, Y, 0, .12, "fb")
-                    for f in (.33, .66): m.fin("Pole", e, lerp(t0, t1, f), .07, floor, Y - .95, .04, .1)
-                    m.fin("Slat" if j % 2 else "White", e, t0 + .1, .3, floor, Y - .95, 0, .16)
-                    if j == 1: m.panel("Sign", e, t0 + 1.0, t1 - 1.0, Y - .74, Y - .3, .15); m.sign(e, (t0 + t1) / 2, Y - .52, .17, t1 - t0 - 2.2, .4, "ECZANE", (255, 235, 235), glow=True)
-            else:                                                                          # white panels and roller doors beside the ramp head
-                panels("White", [a, b], floor, Y, 2.6, "JointLine")
-                if e.L > 5.5:
-                    t0 = e.L / 2 - 2.1; m.rib("Pole", e, t0 - .1, t0 + 4.3, floor, floor + 2.75, 0, .05, "flrt")
-                    for k in range(14): m.panel("Shutter" if k % 2 else "Pale", e, t0, t0 + 4.2, floor + k * .19, floor + (k + 1) * .19, .08)
-    for i, (a, b) in enumerate(zip(edge(14, 17), edge(14, 17)[1:])):                     # two round-cornered supports under the zigzag
-        e = Edge(a, b); x, z = e.plan(e.L * .5, -.8); r = obb(x, z, .8, .8, 45); UND.contains(Point(x, z)) and (m.wall("White", r, floor - .4, Y), m.collider(r, floor, Y))
-    # notch where the drive slips under the plaza
-    p = edge(19, 21); fascia(p, Y, .3); m.poly("White", [(x, Y + .02, z) for x, z in ringof(UNOTCH.exterior)], False)
-    for w in back_wall(UNOTCH.union(UND)):
-        if LineString(w).distance(UND) < .5 and not UNOTCH.buffer(.3).contains(LineString(w).interpolate(.5, normalized=True)): continue
-        sheet(m, "White", w, floor - .4, Y + .02); [panels("White", [a, b], floor, Y, 3) for a, b in zip(w, w[1:])]
-    c = XZ(-212, 366)
-    for q in (367, 372): m.beam("Lit", (*[XZ(-214, q)[0]], Y - .05, XZ(-214, q)[1]), (XZ(-210, q)[0], Y - .05, XZ(-210, q)[1]), .1, .06, False)
+    """White deck edge in straight, stepped faces over an open hall: five white piers 8.5 m apart at the front, a second row clad in
+    timber, dark slatted ceiling with two rows of bent light lines 2 m apart, shops 19.6 m behind (measured in west-19, aerial 2025).
+    West of the hall the band floats over a paved forecourt and a passage to the ramp, with white walls set back below it."""
+    Y, up, floor = -2.1, -1.88, -5.6; band(edge(13, 21), Y, .3); C = (4.1, 12.6, 21.05, 29.6, 38.0); at = lambda t, y, d: Eprow.at(Eprow.L - t, y, -d); K = _box(.6, 41.6, .6, SHOPS); mid = PT(21, 10)
+    for p in polys(unary_union([UND, UNOTCH.buffer(.002)]).difference(K)): m.poly("White", [(x, Y, z) for x, z in ringof(p.exterior)], False, [[(x, Y, z) for x, z in ringof(h)] for h in p.interiors])
+    for a, b in ((PT(.6, SHOPS), PT(.6, .6)), (PT(.6, .6), PT(41.6, .6)), (PT(41.6, .6), PT(41.6, SHOPS))): face("White", [(a[0], Y, a[1]), (a[0], up, a[1]), (b[0], up, b[1]), (b[0], Y, b[1])], (a[0] + b[0] - mid[0], Y, a[1] + b[1] - mid[1]))
+    # ceiling: slats running inward, light lines fanning out toward the west corner
+    m.poly("Void", [(x, up, z) for x, z in ringof(K.exterior)], False)
+    for t in np.arange(.8, 41.5, .36):
+        a, b, c, d = t - .07, t + .07, Y + .05, up; m.quad("Slat", at(a, c, .6), at(a, c, SHOPS), at(b, c, SHOPS), at(b, c, .6)); m._fix("Slat", 2, at(t, 0, 9))
+        for v, s in ((a, 1), (b, -1)): face("Slat", [at(v, c, .6), at(v, d, .6), at(v, d, SHOPS), at(v, c, SHOPS)], at(v + s, c, 9))
+    posts = unary_union([_box(c - .95, c + .95, d - .95, d + .95) for c in C for d in (1.15, 10)])
+    for i, t0 in enumerate(np.arange(2.3, 41.4, 2.0)):
+        sw = 2.3 * (1 - t0 / 36); d0 = 2.0 + (0, .8, .3)[i % 3]; g = lambda f: 1 - (1 - f) ** 1.7
+        for pts in ([(t0 - sw * g(k / 5), lerp(d0, 11.2, k / 5)) for k in range(6)], [(t0 - sw - .25 - .8 * sw * g(k / 4), lerp(12.0, 18.8, k / 4)) for k in range(5)]):
+            for (ta, da), (tb, db) in zip(pts, pts[1:]):
+                if min(ta, tb) < .8 or LineString([PT(ta, da), PT(tb, db)]).intersects(posts): continue
+                w, lo, hi = .06, Y - .02, Y + .05; m.quad("Lit", at(ta - w, lo, da), at(tb - w, lo, db), at(tb + w, lo, db), at(ta + w, lo, da)); m._fix("Lit", 2, at(ta, 0, da))
+                for s in (-w, w): face("Lit", [at(ta + s, lo, da), at(ta + s, hi, da), at(tb + s, hi, db), at(tb + s, lo, db)], at(ta - s, lo, da))
+    # piers: white at the front, timber in the second row (the first of them white toward the forecourt)
+    for i, c in enumerate(C):
+        for d, key in ((1.15, "White"), (10, "Oak")):
+            r = ringof(_box(c - .8, c + .8, d - .8, d + .8).exterior); m.collider(r, floor - .3, Y)
+            for e in edges(r):
+                k = "White" if key == "Oak" and i == 0 and hypot(*np.subtract(e.plan(.8, 1), PT(c - 1.8, d))) < .2 else key; m.panel(k, e, 0, e.L, floor - .8, up)
+                if k == "Oak": [m.panel("Slat", e, t - .012, t + .012, floor + .3, up, .03) for t in (.4, .8, 1.2)]
+            if key == "Oak": q = offset(r, .03); m.wall("Pole", q, floor, floor + .3); m.flat("Pole", q, floor + .3, True, [r])
+    for a, b in zip((0,) + C, C + (42.1,)):                                                 # posts along the kerb of the hall
+        n = 4 if b - a > 5 else 1
+        for k in range(n): x, z = PT(lerp(a, b, (k + .8) / (n + .6)), 1.4); post(x, z, S(x, z) + .1, h=.8)
+    # shop front
+    e = Eprow.shifted(-SHOPS); U = lambda t: e.L - t; top, sill = -2.95, floor + .12
+    pan = lambda key, t0, t1, y0, y1, d=0.0: m.panel(key, e, U(t1), U(t0), y0, y1, d); rib = lambda key, t0, t1, y0, y1, d0, d1, f="flrtb": m.rib(key, e, U(t1), U(t0), y0, y1, d0, d1, f)
+    def oak(t0, t1):
+        pan("Oak", t0, t1, floor - .4, up); rib("Pole", t0, t1, floor, floor + .22, 0, .04, "ft"); n = max(2, round((t1 - t0) / .45)); [pan("Slat", v - .012, v + .012, floor + .22, up, .03) for v in np.linspace(t0, t1, n + 1)[1:-1]]
+    def glazing(t0, t1, head=top, door=None, lit=True):
+        """Dark glass 25 cm behind the piers with frames, transom and a pair of doors."""
+        pan("HutGlass", t0, t1, sill, head, -.25); rib("Pole", t0, t1, floor - .4, sill + .1, -.25, -.12, "ft"); door = door or (t0 + t1) / 2; ds = (door - 1.15, door, door + 1.15); T_ = [t0 + .05] + [v for v in np.linspace(t0, t1, max(2, round((t1 - t0) / 1.5)) + 1)[1:-1] if abs(v - door) > 1.7] + list(ds) + [t1 - .05]
+        for v in T_: rib("Pole", v - .04, v + .04, sill, head, -.25, -.13, "flr")
+        for a, b, y in ((t0, ds[0], sill + .95), (ds[2], t1, sill + .95), (ds[0], ds[2], sill + 2.15 if head > -3.2 else head - .1)): rib("Pole", a, b, y, y + .07, -.25, -.14, "ftb")
+        for s in (-1, 1): rib("Steel", door + s * .14 - .02, door + s * .14 + .02, sill + .7, sill + 1.5, -.13, -.07, "flr")
+        if head > -3.2: rib("Void", t0, t1, head, up, -.25, .06, "fb"); lit and rib("Lit", t0 + .3, t1 - .3, head - .05, head, -.1, -.02, "fb")
+    def roller(t0, t1, h=2.75, head=.32):
+        rib("Pole", t0 - .12, t1 + .12, floor + h, floor + h + head, 0, .1, "flrb"); n = 7
+        for k in range(n): pan("Pale", t0, t1, floor - .2 if k == 0 else floor + h * k / n + .02, floor + h * (k + 1) / n, .05)
+        for v in (t0 - .06, t1 + .06): rib("Pole", v - .06, v + .06, floor - .2, floor + h, 0, .1, "flr")
+    pan("White", -6.3, 0, floor - .6, Y); roller(-4.9, -1.9, 2.7, .7); oak(0, .35)          # dark box over the shutter: seen between tree and pier in west-19
+    pan("HutGlass", .35, 2.05, sill, top, -.25); rib("Pole", .35, 2.05, floor - .4, sill + .1, -.25, -.12, "ft"); rib("Void", .35, 2.05, top, up, -.25, .06, "fb"); rib("Pole", .35, 2.05, sill + .95, sill + 1.02, -.25, -.14, "ftb")
+    for v in (.39, 1.2, 2.01): rib("Pole", v - .04, v + .04, sill, top, -.25, -.13, "flr")
+    for i, c in enumerate((2.8,) + C[1:]): rib("Oak", c - .8, c + .8, floor - .4, up, -.25, .3, "flr"); rib("Pole", c - .8, c + .8, floor, floor + .22, .3, .34, "ft"); [pan("Slat", v - .012, v + .012, floor + .22, up, .33) for v in (c - .4, c, c + .4)]
+    for a, b in ((2.8, C[1]), (C[1], C[2]), (C[2], C[3])): glazing(a + .8, b - .8); [pan("Lit", v - .09, v + .09, y, y + .035, -.21) for v, y in ((lerp(a, b, .16 + .097 * k + .02 * (k % 2)), -3.2 - .11 * (k * 5 % 4)) for k in range(8))]      # lamps inside the shops
+    a, b = C[3] + .8, C[4] - .8; glazing(a, b, -3.42, a + 2.2, False); rib("Wine", a, b, -3.42, -2.12, -.25, .12, "fb"); [pan("Red", a, b, y, y + .07, .15) for y in (-3.42, -2.2)]; rib("Void", a, b, -2.12, up, -.25, 0, "fb")
+    for v in (a, b - .45): rib("Wine", v, v + .45, sill, -3.42, -.25, .02, "flr")
+    m.sign(e, U(33.7), -2.98, .15, 3.3, .5, "ECZANE", (255, 72, 72), glow=True); oak(C[4] + .8, 41.6); pan("White", 41.6, 55.9, floor - 1.4, up)
+    rib("White", 39.2, 40.4, -3.5, -2.3, 0, .12); pan("Red", 39.68, 39.92, -3.35, -2.45, .16); pan("Red", 39.35, 39.68, -3.02, -2.78, .16); pan("Red", 39.92, 40.25, -3.02, -2.78, .16)      # pharmacy cross
+    roller(44.3, 47.2); rib("White", 47.6, 48.8, floor - 1.4, Y, 0, .35, "flr"); pan("HutGlass", 49.0, 55.4, floor - 1.2, -2.6, .05)
+    for v in np.linspace(49.05, 55.35, 5): rib("Pole", v - .06, v + .06, floor - 1.2, -2.6, 0, .14, "flr")
+    rib("Pole", 48.99, 55.41, -2.6, -2.45, 0, .14, "ftb"); rib("Pole", 49.0, 55.4, -4.4, -4.3, .05, .1, "ftb")
+    # panelled walls further back under the stepped edge, small dark lights below the soffit
+    def plain(p, q, c):
+        g = Edge(p, q); g = g if np.dot(g.n, np.subtract(c, g.p)) > 0 else g.flip(); m.panel("White", g, 0, g.L, floor - .6, Y)
+        for t in bays(g.L, 3.0)[1:-1]: m.panel("Shade", g, t - .013, t + .013, floor - .3, Y, .03)
+        w = [g.plan(0), g.plan(g.L)]; collide(m, w, .3, floor - .3, Y); return g
+    c = PT(-12, 24); g = plain(PT(-6.3, 29.6), WB, c); plain(PT(-6.3, 29.6), PT(-6.3, SHOPS), c); plain(PT(55.9, 17.9), PT(55.9, SHOPS), PT(50, 17))
+    # passage under the band to the ramp: wall with one dark door, ramp wall across the end, low wall of the planting beside it
+    h = plain(WB, (WB[0], 47.48), (-454, 52)); plain((-454.36, 47.48), (WB[0], 47.48), (-453, 52)); v = nearest_t(h, WB[0], 48.9); y = S(WB[0], 48.9)
+    m.panel("Void", h, v - .6, v + .6, y - .1, y + 2.2, .04); m.rib("Pole", h, v - .68, v + .68, y + 2.2, y + 2.28, 0, .09, "flrtb"); [m.rib("Pole", h, v + s * .64 - .04, v + s * .64 + .04, y - .1, y + 2.2, 0, .09, "flr") for s in (-1, 1)]; m.rib("Steel", h, v + .42, v + .46, y + .95, y + 1.15, .04, .1, "flrtb")
+    for r, y1 in ((rect(-455.4, -454.36, 47.44, 47.7), -1.95), (rect(-455.4, -454.62, 49.95, 50.2), -4.4), (rect(-454.62, -454.3, 49.95, 55.5), -4.4), (rect(-454.6, -454.3, 55.5, 58.4), -4.66)): m.prism("White", r, -6.4, y1); m.collider(r, -6.4, y1)
+    face("Soil", [(-458.4, -6.3, 55.5), (-458.4, -4.55, 55.5), (-454.62, -4.55, 55.5), (-454.62, -6.3, 55.5)], (-456, -5, 50))
+    for t in (-16.6, -11.9, -7.6): v = nearest_t(g, *PT(t, 29.6)); m.panel("HutGlass", g, v - .33, v + .33, Y - .5, Y - .08, .04)
+    for t0, t1 in ((-6.3, 0), (0, 14), (14, 28), (28, 43.4), (43.4, 55.9)): m.collider([PT(t0, SHOPS), PT(t1, SHOPS), PT(t1, SHOPS + .3), PT(t0, SHOPS + .3)], floor - (1.2 if t1 > 50 else .3), Y)
+    # white louvred awning of the cafe, fixed under the edge of the step with an upstand; a second one behind it under the band (drone-40)
+    X = (-12.4, -8.6, -4.8, -1.0); hi, lo = -2.72, -3.1; d1 = 11.2; w0 = lambda t, o=0.0: 17.1 + (t + 9.72) * (16.34 - 17.1) / 9.08 - o; yy = lambda t, d: lerp(lo, hi, (d - d1) / (w0(t) - d1))
+    R = lambda t, d, dy=0.0: at(t, yy(t, d) + dy, d)
+    def sheet_(key, a, b, da, db, dy=.1):
+        """Roof panel from t a to b between two lines da(t), db(t), top and underside."""
+        q = [R(a, da(a)), R(b, da(b)), R(b, db(b)), R(a, db(a))]
+        for k, up_ in ((dy, 1), (dy - .06, -1)): p = [(v[0], v[1] + k, v[2]) for v in q]; face(key, p, (p[0][0], p[0][1] - 9 * up_, p[0][2]))
+    def blades(a, b, da, db):
+        n = round(abs(db(a) - da(a)) / .2)
+        for k in range(1, n):
+            f = k / n; p = [R(t, lerp(da(t), db(t), f) + o, .13) for t, o in ((a, -.014), (b, -.014), (b, .014), (a, .014))]; face("Shade", p, (p[0][0], -9, p[0][2]))
+    for t in X:
+        for d in (w0(t, .3), d1): x, z = PT(t, d); m.prism("White", obb(x, z, .13, .13, 45), S(x, z) - .1, yy(t, d), False); m.collider(obb(x, z, .2, .2, 45), floor, lo)
+        m.beam("White", R(t, w0(t, .1)), R(t, d1), .12, .18, False)
+    ta, tb = X[0] - .06, X[-1] + .06; m.beam("White", R(ta, d1), R(tb, d1), .14, .22); m.beam("White", R(ta, w0(ta, .3), -.07), R(tb, w0(tb, .3), -.07), .14, .2)
+    q = [at(t, 0, w0(t, o)) for t, o in ((ta, .05), (tb, .05), (tb, .17), (ta, .17))]; m.prism("White", [(v[0], v[2]) for v in q], hi - .12, Y + .04, True, True)
+    front, rear = lambda t: d1 + .07, lambda t: w0(t, .17); cut = lambda t: d1 + 1.35
+    for i, (a, b) in enumerate(zip(X, X[1:])):
+        a, b = a + .06, b - .06
+        if i: sheet_("White", a, b, front, cut); blades(a, b, front, cut); sheet_("Pane", a, b, lambda t: cut(t) + .04, rear, .06); m.beam("Pole", R(a - .06, cut(a), .15), R(a - .06, w0(a, .2), .15), .16, .1)
+        else: sheet_("White", a, b, front, rear); blades(a, b, front, rear)
+    a, b = -10.9, -6.4; y = hi + .02; f0, f1 = lambda t: w0(t, -.1), lambda t: 20.4                  # the one behind: level roof
+    yy = lambda t, d: y; sheet_("White", a, b, f0, f1); blades(a, b, f0, f1); m.beam("White", at(a, y - .05, w0(a, -.05)), at(a, y - .05, 20.4), .12, .2); m.beam("White", at(a - .06, y - .05, 20.4), at(b, y - .05, 20.4), .12, .2); x, z = PT(a, 20.4); m.prism("White", obb(x, z, .13, .13, 45), S(x, z) - .1, y, False); m.collider(obb(x, z, .2, .2, 45), floor, lo)
+    for q in (370.1, 371.2): m.beam("Lit", (*[XZ(-214, q)[0]], Y - .05, XZ(-214, q)[1]), (XZ(-210, q)[0], Y - .05, XZ(-210, q)[1]), .1, .06, False)
     for pp, s in ((-208, 1), (-215.8, -1)):                                                # walls of the drive
         path = toward([XZ(pp, q) for q in np.linspace(373 if s < 0 else 372, 413, 12)], -s, -s); path = [c for c in path if not DECK.contains(Point(c))]
         if s > 0: hi = lambda x, z: max(S(x, z) + .9, min(-3.9, T(x, z) + .95) - 1.15 * max(0, ((z - x) / RT - 391) / 5)); key = "Slate"
@@ -818,7 +878,6 @@ def ramp_house():
     Z0, Z1 = 37.9, 47.44; strip = RAMPZ.intersection(box(-490, 0, -400, 60)); s = Site(m, strip, RL); s.lay("Slab", box(-490, Z1 - 1.5, -455, Z1), .12, step=4.0); k_ = [(-490, Z1), (-490, Z1 - 1.5)] + [(x, Z1 - 1.5) for x in np.arange(-488, -455, 2.0)] + [(-455, Z1 - 1.5)]; k_ = toward(k_, 0, -1); sheet(m, "Granite", k_, lambda x, z: RL(x, z) - .3, lambda x, z: RL(x, z) + .12); s.lay("Setts", s.rest, step=4.0)
     p = edge(10, 11); skin("White", p, lambda x, z: RL(x) - .6, .3, pitch=4); rail(m, shifted(p, -.15), lambda x, z: .3, .8)
     p = edge(12, 13); skin("White", p, lambda x, z: RL(x) - .6, .3, pitch=4); rail(m, shifted(p, -.15), lambda x, z: .3, .8)
-    p = edge(13, 14); skin("White", p, -6.4, .3, pitch=3); rail(m, shifted(p, -.15), lambda x, z: .3, .8)
     q = edge(11, 12)
     for x in (-480, -466, -452): mast_(x, Z1 - .8, RL(x) + .12, 5.2)
     # plant enclosures: slate base, long louvres, sloping cap, hedge between (west-15, drone-40)

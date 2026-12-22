@@ -2,71 +2,113 @@
 from ornament import *
 
 RING = [(-323.8, -40.2), (-296.1, -13), (-189, -13), (-189, -76.5), (-223.6, -76.5), (-223.6, -34), (-255.3, -34), (-269.3, -47.7), (-262.3, -56.7), (-285.5, -79.6)]
-I, J = obb(-290.5, -51, 36.6, 58, 44), obb(-205.3, -50.5, 36.8, 59)
+I_BOX, J_BOX = (-290.5, -51, 36.6, 58, 44), (-205.3, -50.5, 36.8, 59, 0)      # -l/2 is the ring-road end
 
 
 def materials(m):
-    m.mat("Frame", "Concrete", (203, 190, 180)); m.mat("FrameShade", "Concrete", (150, 138, 130)); m.mat("Spandrel", "SmoothPlastic", (188, 154, 140))
+    m.mat("Frame", "Concrete", (196, 182, 175)); m.mat("FrameShade", "Concrete", (126, 115, 108)); m.mat("Spandrel", "SmoothPlastic", (168, 149, 141))
     m.mat("Glass", "Glass", (66, 96, 114), .22); m.mat("Waist", "Glass", (70, 116, 122), .2); m.mat("Dark", "Metal", (62, 60, 60)); m.mat("Eave", "Metal", (92, 84, 80))
     m.mat("Fin", "Concrete", (222, 216, 205)); m.mat("Mauve", "SmoothPlastic", (164, 140, 134)); m.mat("Lime", "Limestone", (214, 193, 166)); m.mat("LimeRelief", "Limestone", (226, 207, 182))
     m.mat("Shop", "Glass", (60, 66, 68), .12); m.mat("Bronze", "Metal", (120, 98, 78), .1); m.mat("Louvre", "Metal", (130, 128, 124)); m.mat("Roof", "Concrete", (120, 118, 116))
     m.mat("Solar", "Glass", (28, 36, 58), .15); m.mat("Plant", "Metal", (186, 186, 182)); m.mat("Clear", "Glass", (170, 196, 196), .1, .55); m.mat("DoorGlass", "Glass", (80, 90, 92), .1); m.mat("Lattice", "SmoothPlastic", (206, 194, 178)); m.mat("Lit", "Neon", (255, 226, 178))
+    m.mat("Slot", "Glass", (72, 104, 112), .14); m.mat("Link", "Glass", (150, 170, 182), .25); m.mat("RoofRim", "Concrete", (150, 152, 153))
 
 
-def tower(m, ring, storeys, y0, frame_top, slots):
-    """y0 = underside of the frame, 1.1 m base beam, storeys of 4.13 m grouped 3 at the top and pairs below."""
-    base = y0 + 1.1; h = (frame_top - 1.9 - base) / storeys
-    groups, k = [(storeys - 3, storeys)], storeys - 3
-    while k > 0: groups.append((max(0, k - 2), k)); k -= 2
-    groups = groups[::-1]; E = edges(ring)
-    def face(e, t0, t1, n):
-        side = 1.2; p = (t1 - t0 - 2 * side) / n; pier = .6
-        cols = [(t0 + side + i * p + pier / 2, t0 + side + (i + 1) * p - pier / 2) for i in range(n)]
-        rows = [(base + a * h + .3, base + b * h - .3) for a, b in groups]
-        m.windows(e, "Frame", "Glass", cols, rows, 0, .55, t0, t1, y0, frame_top)
-        for a, b in groups:
-            for s in range(a + 1, b):                                  # pink-bronze spandrels inside a group
-                y = base + s * h
-                for c0, c1 in cols: m.rib("Spandrel", e, c0, c1, y - .5, y + .4, -.55, -.25, "ftb")
-            m.rib("Frame", e, t0, t1, base + b * h - .22, base + b * h + .22, 0, .22, "ftblr")   # double rail between groups
-        for s in range(storeys):
-            for f in (.24, .84):
-                y = base + (s + f) * h
-                for c0, c1 in cols: m.rib("Dark", e, c0, c1, y - .035, y + .035, -.55, -.48, "ft")
-        for c0, c1 in cols[1:]: m.panel("FrameShade", e, c0 - pier / 2 - .05, c0 - pier / 2 + .05, base + .3, frame_top - 2.2, .03)
-    for i, e in enumerate(E):
-        if e.L < 40: face(e, 0, e.L, 14); continue
-        # long faces: 14 windows, a recessed glass slot, 5 windows
-        short = 5 * (e.L - 3 - 4.8) / 19 + 2.4; a = short if slots[i] else e.L - short - 3
-        face(e, 0, a, 5 if slots[i] else 14); face(e, a + 3, e.L, 14 if slots[i] else 5)
-        curtain(m, e, "Waist", "Dark", a, a + 3, y0, frame_top - .6, -1.2, 1.5, h / 2)
-        A = e.at
-        m.quad("Frame", A(a, y0, 0), A(a, frame_top, 0), A(a, frame_top, -1.2), A(a, y0, -1.2)); m.quad("Frame", A(a + 3, y0, -1.2), A(a + 3, frame_top, -1.2), A(a + 3, frame_top, 0), A(a + 3, y0, 0))
-    m.flat("Dark", ring, y0, False); m.flat("Roof", ring, frame_top)
-    gap = offset(ring, -1.6)                                            # recessed louvred gap, posts, floating roof slab
-    m.wall("Louvre", gap, frame_top, frame_top + 3.5)
-    for e in edges(gap):
-        for y in range(6): m.rib("Dark", e, 0, e.L, frame_top + .35 + y * .55, frame_top + .5 + y * .55, 0, .12, "ftb")
-    for e in edges(offset(ring, -.6)):
-        for t in bays(e.L, 4.84): m.fin("Frame", e, t, .5, frame_top, frame_top + 3.5, -.5, 0, "")
-    top = frame_top + 3.5
-    m.moulding("Eave", ring, [(-1.6, top), (1.1, top + .35), (1.35, top + .55), (1.35, top + 1.5)]); m.flat("Roof", offset(ring, 1.35), top + 1.5)
-    return top + 1.5
+def slab_face(m, e, n, storeys, triple_top, y0, top):
+    """Framed window wall, read off the architects' elevation: a flat stone border, and inside it twin piers with dark cheeks, glass 0.34 behind,
+    set-back spandrels and a double rail in front of every second floor."""
+    base, head, side, deep = y0 + 1.1, top - 1.9, 1.2, .34      # deeper glass vanishes behind the piers in the steep street views (ne-02)
+    h, p, A = (head - base) / storeys, (e.L - 2 * side) / n, e.at
+    s0, s1 = side, e.L - side
+    for a, b, c, d in ((0, s0, y0, top), (s1, e.L, y0, top), (s0, s1, y0, base), (s0, s1, head, top)): m.panel("Frame", e, a, b, c, d)
+    m.quad("Frame", A(s0, base, 0), A(s0, head, 0), A(s0, head, -deep), A(s0, base, -deep)); m.quad("Frame", A(s1, base, -deep), A(s1, head, -deep), A(s1, head, 0), A(s1, base, 0))
+    m.quad("Frame", A(s0, head, -deep), A(s0, head, 0), A(s1, head, 0), A(s1, head, -deep)); m.quad("Frame", A(s0, base, 0), A(s0, base, -deep), A(s1, base, -deep), A(s1, base, 0))
+    m.panel("Glass", e, s0, s1, base, head, -deep)
+    for k in range(n + 1):                                              # two strips with a shaded groove; one strip beside the border
+        t = s0 + k * p
+        for q in ((.3,) if k == 0 else (-.3,) if k == n else (-.18, .18)): m.rib("Frame", e, t + q - .125, t + q + .125, base, head, -deep, -.02, "f"); m.rib("FrameShade", e, t + q - .125, t + q + .125, base, head, -deep, -.02, "lr")
+        a, b = (t, t + .19) if k == 0 else (t - .19, t) if k == n else (t - .08, t + .08); m.panel("FrameShade", e, a, b, base, head, -.13)
+    solid = {storeys - 3} if triple_top else {storeys - 2}
+    while min(solid) > 1: solid.add(min(solid) - 2)
+    for s in range(1, storeys):
+        y = base + s * h
+        if s in solid:
+            for a, b in ((-.36, -.09), (.09, .36)): m.rib("Frame", e, s0 - .12, s1 + .12, y + a, y + b, -.12, .1, "ftblr")
+            m.rib("Dark", e, s0, s1, y - .3, y + .3, -deep, -.08, "ftb")
+        else:
+            m.rib("Spandrel", e, s0, s1, y - .5, y + .4, -deep, -.26, "ftb")
+            for k in range(n): m.panel("FrameShade", e, s0 + (k + 1) * p - .75, s0 + (k + 1) * p - .3, y - .5, y + .4, -.2)
+    for s in range(storeys):
+        for f in (.24, .84): y = base + (s + f) * h; m.rib("Dark", e, s0, s1, y - .035, y + .035, -deep, -deep + .07, "ft")
 
 
-def plant(m, ring, y, solar):
-    """Raised plant box, fan chillers and a solar field in the tower's own axes."""
-    e = max(edges(ring), key=lambda q: q.L); W = 36.6
-    def box(key, t0, t1, d0, d1, h):
-        r = [e.plan(t0, -d0), e.plan(t1, -d0), e.plan(t1, -d1), e.plan(t0, -d1)]; m.prism(key, r, y, y + h)
-    box("Louvre", 22, 36, 13, 23, 3); box("Plant", 24, 30, 15, 21, 4.2)
-    for i in range(3):
-        for j in range(2): box("Plant", 41 + i * 4, 44 + i * 4, 9 + j * 11, 16 + j * 11, 2)
-    if solar:
-        for i in range(6):
-            for j in range(11):
-                t, d = 3 + i * 2.6, 4 + j * 2.6; P = [e.at(t, y + .35, -d), e.at(t + 1.7, y + 1, -d), e.at(t + 1.7, y + 1, -d - 2.3), e.at(t, y + .35, -d - 2.3)]
-                m.quad("Solar", *P); m.quad("Louvre", *P[::-1])
+def tower(m, cx, cz, w, l, yaw, storeys, near, frame_top):
+    """Two framed slabs on one glass core, under one roof. The slab at the ring road starts at Y 30.5, the slab at the plaza hangs one
+    storey lower; both end at frame_top. Between them a recess 7.5 m wide and 1.2 m deep runs the full height of both long sides.
+    near = windows on the long side of the ring-road slab (the other one gets the rest of 19)."""
+    c, s = cos(radians(yaw)), sin(radians(yaw)); back, notch = 1.95, 1.2
+    def plan(u0, u1, v0, v1): return ccw([(cx + u * c - v * s, cz + u * s + v * c) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))])
+    size = {14: w, 5: 14.4}; h = (frame_top - 1.9 - 31.6) / storeys; low = 30.5 - h; H = w / 2
+    v1, v2 = -l / 2 + size[near], l / 2 - size[19 - near]                # the recess lies between v1 and v2
+    slabs = ((plan(-H, H, -l / 2, v1), near, storeys, 30.5), (plan(-H, H, v2, l / 2), 19 - near, storeys + 1, low))
+    whole = plan(-H, H, -l / 2, l / 2); mid = (cx - (v1 + v2) / 2 * s, cz + (v1 + v2) / 2 * c)
+    for ring, n, count, y0 in slabs:
+        E = edges(ring); inner = nearest(E, *mid)
+        for e in E:
+            if e is inner:                                              # only the two returns show beside the recessed glass
+                for a, b in ((0, notch + .1), (e.L - notch - .1, e.L)):
+                    m.panel("Frame", e, a, b, y0, frame_top)
+                    for k in range(2, count, 2): y = frame_top - 1.9 - k * h; m.panel("FrameShade", e, a, b, y - .03, y + .03, .06)
+                m.panel("Frame", e, notch + .1, e.L - notch - .1, frame_top - .4, frame_top)      # step up from the recess roof
+            else: slab_face(m, e, 14 if abs(e.L - w) < .01 else n, count, (count % 2) == 1, y0, frame_top)
+        m.flat("Dark", ring, y0, False); m.flat("Roof", ring, frame_top); m.moulding("Frame", offset(ring, -.6), [(0, frame_top), (0, frame_top + .45), (-.5, frame_top + .45), (-.5, frame_top)])
+        m.collider(ring, y0, frame_top)
+    core = offset(whole, -back)
+    along = lambda q: (q[0] - cx) * -s + (q[1] - cz) * c                 # position on the long axis, ring road negative
+    for e in edges(core):
+        ends = [30.5 if along(q) < 0 else low for q in (e.p, e.q)]
+        if e.L < w: curtain(m, e, "Waist", "Dark", 0, e.L, 23.6, ends[0], 0, 2.1, 1.72); continue
+        a, b = sorted(abs(along(e.p) - v) for v in (v1, v2))
+        curtain(m, e, "Waist", "Dark", 0, a, 23.6, ends[0], 0, 2.1, 1.72); curtain(m, e, "Waist", "Dark", b, e.L, 23.6, ends[1], 0, 2.1, 1.72)
+        out = back - notch
+        curtain(m, e, "Slot", "Dark", a, b, 23.6, frame_top - .3, out, 1.45, h / 2); m.rib("Slot", e, a, b, 23.6, max(ends), 0, out, "lr")
+    m.flat("Roof", plan(-H + notch, H - notch, v1, v2), frame_top - .3)
+    # open plant storey: posts and louvres stand far back, so the sky shows over the recess; the roof edge is flush with the stone
+    top = frame_top + 3.5; screen = offset(whole, -4.7)
+    m.collider(core, 23.6, frame_top)
+    m.wall("Dark", screen, frame_top - .3, top)
+    for e in edges(screen):
+        for t in bays(e.L, 1.25): m.fin("Louvre", e, t, .16, frame_top, top, 0, .22)
+        m.rib("Louvre", e, 0, e.L, top - .5, top - .2, 0, .3, "fb")
+    for e in edges(offset(whole, -3.5)):
+        for t in bays(e.L - .9, 11)[:-1]: m.fin("Frame", e, t + .45, .9, frame_top, top, -.9, 0)
+        for t in bays(e.L - .9, 11)[:-1]: m.rib("Frame", e, t, t + .9, frame_top, top, -.9, 0, "k")
+    m.moulding("Eave", whole, [(-4.9, top), (-.3, top), (0, top + .2)]); m.wall("RoofRim", whole, top + .2, top + 1.5)
+    roof(m, plan, H, l / 2, top + 1.5)
+
+
+def roof(m, plan, H, V, y):
+    """Wide rim round an open well 3 m deep: dark plant house, fans at the ring-road end, plant along both sides, solar rows on the
+    plaza end of the rim. Read off the rectified satellite view of J (satellite-40); drone-01 shows the same on I. V = half length."""
+    u, v0, v1, low = H - 6.1, 6 - V, V - 16, y - 3
+    well = plan(-u, u, v0, v1)
+    m.flat("RoofRim", plan(-H, H, -V, V), y, True, [well]); m.wall("Eave", well, low, y, inward=True); m.flat("Dark", well, low)
+    for q in ((-H, H, -V, v0), (-H, H, v1, V), (-H, -u, v0, v1), (u, H, v0, v1)): m.collider(plan(*q), y - 1.5, y)
+    m.collider(plan(-u, u, v0, v1), y - 5, low)
+    def box(key, a, b, c, d, h, base=low): m.prism(key, plan(a, b, c, d), base, h)
+    house = (-6, 7, v0 + 11, v0 + 30); box("Roof", *house, y + 2); m.collider(plan(*house), low, y + 2)
+    for a, b, c, d, h in ((-4.5, -1.5, 13, 16, .9), (1, 4, 14, 16, .7), (-3, 0, 22, 25, .6)): box("Plant", a, b, v0 + c, v0 + d, y + 2 + h, y + 2)
+    for a in (-9.2, .2, 9.2):                                            # three large fans
+        box("Plant", a - 2.6, a + 2.6, v0 + 1.3, v0 + 6.5, y - 1.1); x, z = plan(a, a, v0 + 3.9, v0 + 3.9)[0]; m.flat("Dark", circle(x, z, 1.9, 12), y - 1.02)
+    for s in (-1, 1):
+        for k, h in enumerate((.9, 1.3, .7, 1.1)): a, b = sorted((s * 8.2, s * (u - .7))); box("Louvre", a, b, v0 + 10 + k * 6.6, v0 + 14.6 + k * 6.6, y - h)
+    for c in (8, v1 - v0 - 5.5): box("Roof", -u, u, v0 + c, v0 + c + 1.2, y - .5)      # service bridges
+    for a, b in ((-5, -1.5), (0, 4.5)): box("Plant", a, b, v1 - 3.4, v1 - 1, y - .8)
+    for i in range(11):
+        for j in range(4):
+            a, c = -10.9 + i * 2, V - 12.4 + j * 2.2; P = []
+            for p, q, h in ((a, c, .8), (a, c + 1.8, .25), (a + 1.8, c + 1.8, .25), (a + 1.8, c, .8)): x, z = plan(p, p, q, q)[0]; P.append((x, y + h, z))
+            m.quad("Solar", *P); m.quad("Louvre", *P[::-1])
 
 
 def podium(m):
@@ -77,8 +119,10 @@ def podium(m):
     for i, e in enumerate(E):
         low = 0 if e is P0 or (e.p[1] + e.q[1]) / 2 > -14 else -7
         if e in link:                                                   # three-tier recessed glazing
-            for a, b in ((-7, 0), (0, 9.5), (10.4, 22.6)): curtain(m, e, "Waist", "Dark", 0, e.L, a, b, 0, 1.6, 2.4)
-            m.rib("Mauve", e, 0, e.L, -.45, .45, 0, .3, "ftb"); continue
+            for a, b in ((-7, 0), (0, 9.5), (10.4, 22.6)): curtain(m, e, "Link", "Dark", 0, e.L, a, b, 0, 1.6, 2.4)
+            m.rib("Mauve", e, 0, e.L, -.45, .45, 0, .3, "ftb")
+            for a, b in ((8.75, 9.6), (21.75, 22.7)): m.rib("Dark", e, 0, e.L, a, b, 0, .55, "ftb")   # the dark bands that tie the towers together
+            continue
         portal = i == 0
         lo, hi = (e.L / 2 - 12.6, e.L / 2 + 12.6) if portal else (1e9, 1e9)
         inside = lambda t: lo < t < hi
@@ -147,9 +191,7 @@ def street_portal(m, e, t):
 
 m = Model("BlocksIJ"); materials(m); podium(m)
 S = nearest(edges(RING), -242.5, -13); street_portal(m, S, 71)
-for ring, storeys, top, solar in ((I, 13, 86.4, False), (J, 17, 105.0, True)):
-    w = offset(ring, -1.4); m.flat("Dark", w, 23.65)
-    for e in edges(w): curtain(m, e, "Waist", "Dark", 0, e.L, 23.6, 30.5, 0, 2.1, 1.72)
-    L = edges(ring); y = tower(m, ring, storeys, 30.5, top, [q.n[0] > 0 if ring is J else q.n[1] < 0 for q in L]); plant(m, ring, y, solar)
-m.collider(RING, -7, 23.6); m.collider(I, 30.5, 91); m.collider(J, 30.5, 109.5)
+for (cx, cz, w, l, yaw), storeys, near, top in ((I_BOX, 12, 14, 86.4), (J_BOX, 17, 5, 105.0)):
+    tower(m, cx, cz, w, l, yaw, storeys, near, top)
+m.collider(RING, -7, 23.6)
 m.export()

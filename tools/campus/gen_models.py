@@ -26,9 +26,6 @@ def module(j, ids):
     L += ["\t} :: { [string]: any },", "\tmeshes = {"]
     for o in j["objects"]:
         L.append(f'\t\t{{ key = {q(o["key"])}, id = {ids[o["name"]]}, min = {vec(o["min"])}, max = {vec(o["max"])} }},')
-    L += ["\t} :: { any },", "\tcolliders = {"]
-    for c in j.get("colliders", []):
-        if "ring" in c: L.append(f'\t\t{{ y0 = {num(c["y0"])}, y1 = {num(c["y1"])}, ring = {{ {", ".join(vec(p) for p in c["ring"])} }} }},')
     L += ["\t} :: { any },", "\tsigns = {"]
     for s in j.get("signs", []):
         L.append(f'\t\t{{ pos = {vec(s["pos"])}, normal = {vec(s["normal"])}, w = {num(s["w"])}, h = {num(s["h"])}, text = {q(s["text"])}, color = {vec(s["color"])}, font = {q(s["font"])}, glow = {str(bool(s["glow"])).lower()} }},')

@@ -4,6 +4,7 @@ Plan: satellite mosaic corrected for lean, architects' plan; positions near the 
 Run: ~/.cache/ifm-dem/venv/bin/python assets/models/GroundSW.py [1|2]"""
 import random
 from kit import *
+from flags import cloth
 from site_levels import RING, ring_level
 from shapely.geometry import Polygon, LineString, Point, box, MultiPolygon
 from shapely.ops import unary_union, substring
@@ -326,19 +327,11 @@ def boom(m, x, z, y, dx, dz, L, key="White", post="Pole", h=1.05, lift=0.0, band
     for i in range(n): a, b = (.2 + (L - .2) * i / n), (.2 + (L - .2) * (i + 1) / n); m.beam(bands if i % 2 else key, (x + dx * a, y + .92 + lift * a, z + dz * a), (x + dx * b, y + .92 + lift * b, z + dz * b), .07, .1, i in (0, n - 1))
 
 
-def flagpole(m, x, z, y, h=11.5, flag=None, yaw=20.0, plinth=True):
+def flagpole(m, x, z, y, h=11.5, flag=None, plinth=True, hoist=None, yaw=None):
+    """Steel pole; `flag` is a kind of flags.cloth (Turkey, Fund, Centre, Halk, Regulator, Vakif ...), `yaw` turns it out of the common wind."""
     if plinth: m.prism("White", obb(x, z, .55, .55), y, y + .08)
     m.tube("Steel", [(x, y, z), (x, y + h * .5, z), (x, y + h, z)], [.1, .08, .045], 9, False); m.lathe("Steel", x, z, [(.05, y + h), (.1, y + h + .08), (.01, y + h + .18)], 8)
-    if flag:
-        c, s = cos(radians(yaw)), sin(radians(yaw)); P = lambda u, v, o=0: (x + c * u - s * (.16 * sin(u * 2.6) + o), y + h - .25 - v - .12 * u, z + s * u + c * (.16 * sin(u * 2.6) + o)); n = 5
-        for i in range(n):
-            a, b = .06 + 2.3 * i / n, .06 + 2.3 * (i + 1) / n; q = [P(a, 1.5), P(b, 1.5), P(b, 0), P(a, 0)]; m.quad(flag, *q); m.quad(flag, *q[::-1])
-        if flag == "Red":                                              # crescent and star
-            for o, sgn in ((.03, 1), (-.03, -1)):
-                O, I = [(.86 + .36 * cos(t), .75 + .36 * sin(t)) for t in np.linspace(.62, tau - .62, 9)], [(.95 + .29 * cos(t), .75 + .29 * sin(t)) for t in np.linspace(.78, tau - .78, 9)]
-                for a, b, c_, d in zip(O, O[1:], I[1:], I): q = [P(*a, o), P(*b, o), P(*c_, o), P(*d, o)]; m.quad("White", *(q if sgn < 0 else q[::-1]))
-                S = [(1.38 + r * cos(k * pi / 5), .75 + r * sin(k * pi / 5)) for k, r in enumerate([.18, .075] * 5)]
-                for a, b in zip(S, S[1:] + S[:1]): q = [P(1.38, .75, o), P(*a, o), P(*b, o)]; m.tri("White", *(q if sgn < 0 else q[::-1]))
+    if flag: cloth(m, x, z, y + h - .2, flag, hoist or (min(2.1, .15 * h) if flag == "Turkey" else min(1.8, .148 * h)), yaw)
 
 
 def tub(m, x, z, y, s=1.15, h=1.0, kind="Slim", scale=1.0, key="White"):
@@ -629,7 +622,7 @@ def west():
     # lamps, barriers, flags, hydrants
     for x, z in ((-309.6, 131.8), (-294, 150.6), (-294, 134.4), (-275, 150.4), (-275, 134), (-272.4, 117), (-256.6, 133), (-279, 106), (-291, 106), (-240, 127), (-222, 124), (-204, 124), (-227, 152), (-191.4, 128), (-213, 155.4), (-187.9, 126), (-172.2, 121), (-248.4, 104), (-248.4, 88)): mast(m, x, z, g(x, z), 5.6, 3, 45 if x > -200 else 0)
     x, z = -249, 148.4; y = g(x, z); m.prism("Pole", obb(x, z, .7, .7), y, y + 7.4); m.loft("Pole", [(y + 7.2, obb(x, z, 3.6, 1.1)), (y + 9.4, obb(x, z, 4.2, 1.6))], bottom=True); m.collider(obb(x, z, .8, .8), y, y + 7)
-    for x, f in ((-250.6, "Red"), (-249, "White")): flagpole(m, x, 151.4, g(x, 151), 10, f, 10)
+    for x, f in ((-250.6, "Turkey"), (-249, "Fund")): flagpole(m, x, 151.4, g(x, 151), 12.6 if f == "Turkey" else 9, f, yaw=253 if f == "Turkey" else 247)       # broadside from the ring road (sw-west-08)
     for x, z, dx, L in ((-189.4, 146.8, .96, 4.2), (-178.4, 149.4, .96, 6.2), (-271.6, 134.4, 1, 5.2), (-260, 134.4, -1, 5.2)): boom(m, x, z, g(x, z) + .1, dx, sqrt(1 - dx * dx) * (1 if L < 5 else 0), L)
     m.prism("White", obb(-187, 154.6, 1.2, .8, 0), LOW, LOW + 1.5)
     for x in (-347, -318.6, -285.4, -254, -221.6, -153.4): z = plot_z(x) - .45; streetlamp(m, x, z, surf(m, x, z))
@@ -880,7 +873,7 @@ def east():
         if k: q = S(90, 105, 157.9, 159.4); carpet(m, "White", q, g, .42)
         else:
             for x in X[::2]: m.beam("Pole", (x + .68, LOW, 156.7), (x + .68, LOW + .95, 156.7), .05); m.prism("Pole", obb(x + .68, 156.7, .24, .12), LOW + .95, LOW + 1.0, bottom=True)
-    for i, (x, f) in enumerate(((80.6, "Pale"), (84.8, "Red"), (88.4, "Pale"), (107.5, None), (111.1, "Pale"), (114.7, None))): flagpole(m, x, 158.7, g(x, 158.7) + .37, 13.6 if i % 3 != 1 else 17.6, f, 25)
+    for i, (x, f) in enumerate(((80.6, "Halk"), (84.8, "Turkey"), (88.4, "Halk"), (107.5, "Regulator"), (111.1, "Turkey"), (114.7, "Regulator"))): flagpole(m, x, 158.7, g(x, 158.7) + .37, 13.6 if i % 3 != 1 else 17.6, f)
     for s in range(2): G.lay("Granite", S(46.2, 48.8, 156.6 + s * .35, 156.95 + s * .35), .3 - s * .14, "Granite")
     for x in (46, 49): m.tube("Pole", [(x, LOW, 157.4), (x, LOW + .95, 157.4), (x, LOW + 1.2, 156.4), (x, LOW, 156.4)], .03, 5)
     for i, (x, z) in enumerate(((66.7, 147.8), (67.7, 148.3), (68.9, 148.6), (70.2, 148.3), (71.3, 147.8), (67.7, 147.3), (70.2, 147.3))): bush(m, "Hedge", x, LOW + .62, z, .5, .75, i, 8, 4, .06)
@@ -1002,7 +995,7 @@ def east():
     r = rect(230.9, 235.7, 123.9, 127.3); y = LOW; m.prism("White", r, y, y + 4); m.moulding("White", r, [(0, y + 4), (.12, y + 4), (.12, y + 4.18), (-.2, y + 4.18)]); m.collider(r, y, y + 4.2); G.cut(S(231, 235.6, 124, 127.2)); e = nearest(edges(r), 233.3, 127.3)
     m.rib("Pale", e, 1.5, 2.6, y, y + 2.2, 0, .05, "flrt"); m.panel("Joint", e, 1.58, 2.52, y + .05, y + 2.12, .085); [m.panel("Joint", q, 0, q.L, y + h, y + h + .02, .032) for q in edges(r) for h in (1.35, 2.7)]
     m.tube("Steel", spline([(232.2, y + 4.1, 125.6), (232.2, y + 4.8, 125.6), (233, y + 5.15, 125.6), (234.4, y + 5.1, 125.6)], 4), .42, 12)
-    for i, f in enumerate(("White", "Red", "Pale", "White", "Pale", "Red")): flagpole(m, 238.4 + i * 1.9, 129.8 - i * 1.75, LOW, 11.5, f, 35)
+    for i, f in enumerate(("Centre", "Turkey", "Fund", "Centre", "Turkey", "Fund")): flagpole(m, 238.4 + i * 1.9, 129.8 - i * 1.75, LOW, 12.4 if f == "Turkey" else 10.6, f)
     m.prism("Granite", ccw([(237.6, 130), (238.6, 131), (249.2, 121.2), (248.2, 120.2)]), LOW, LOW + .1)
     for k, o in enumerate((-1.9, 0)): escalator(m, (255.6 + o, 110.4 - o * .1), (261.4 + o * .6, 98.4 - o * .35), LOW, 0.0)
     G.rim("Granite", rect(222.6, 225.6, 112, 121), .15, .16); G.lay("Grass", rect(222.6, 225.6, 112, 121), .1)
@@ -1045,7 +1038,7 @@ def gate(m, g):
         m.prism("Pole", obb(x, 153.7, .9, .5), LOW, LOW + .2); boom(m, x, 153.7, LOW + .1, dx, 0, 3.7, "Flag", "Orange", 1.15, bands="Pole"); m.rib("White", Edge((x + .1, 153.88), (x - .1, 153.88)) if Edge((x + .1, 153.88), (x - .1, 153.88)).n[1] > 0 else Edge((x - .1, 153.88), (x + .1, 153.88)), .02, .18, LOW + .35, LOW + 1.05, 0, .02, "f")
     for x in (153.9, 155.6, 157.3): bollard(m, x, 154.6, surf(m, x, 154.6), 1.0, .11)
     for x in (160.9, 163): bollard(m, x, 155.8, surf(m, x, 155.8), 1.0, .1, "Pale")
-    for x, f in ((159.7, "Flag"), (161.5, "Red"), (163.4, "Flag")): flagpole(m, x, 154.8, LOW + .05, 17.2 if f == "Red" else 12.4, f, -160)
+    for x, f in ((159.7, "Vakif"), (161.5, "Turkey"), (163.4, "Vakif")): flagpole(m, x, 154.8, LOW + .05, 17.2 if f == "Turkey" else 12.4, f)
 
 
 def vb_logo(m, e, y, h):

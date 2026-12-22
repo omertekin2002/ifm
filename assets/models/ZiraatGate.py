@@ -1,6 +1,7 @@
 """Ziraat ring-road gate: thin raw-concrete ribbon arch 35 m wide, C-shaped gatehouse with near-black glass, booms, flagpoles, bollards, slat fence.
 Measured in notes/sw-east.md section 1 and 3 (feet X -99.2 and -64, front lip Z 157.7, gatehouse X -85..-78, fence line Z 145.3)."""
 from ornament import *
+from flags import cloth
 
 m = Model("ZiraatGate"); G = -6.95
 for k, *v in (("Concrete", "Concrete", (158, 153, 142), 0, 0, 40), ("Streak", "Concrete", (144, 138, 126), 0, 0, 40), ("Black", "Glass", (28, 32, 36), .2), ("Seal", "Metal", (40, 43, 46)), ("Steel", "Metal", (190, 194, 196), .15), ("Slab", "Slate", (92, 94, 98)),
@@ -80,7 +81,8 @@ for x, z in ((-87.6, 156.4), (-75.4, 156.4)): m.block("Grey", x - .2, x + .2, G,
 m.block("Grey", -74.6, -74, G, G + 2.4, 149.4, 149.7)
 apron = [(-64, 158.6)] + [(-64 + 5.5 * sin(a), 153.1 + 5.5 * cos(a)) for a in (pi * k / 10 for k in range(1, 10))] + [(-64, 147.6)]
 m.prism("Slab", ccw(apron), G - .1, G + .05); m.prism("Slab", rect(-87, -76, 149.4, 157.4), G - .1, G + .04)
-for x, h in ((-63.4, 11.6), (-61.9, 12.8), (-60.4, 11.6)): m.lathe("Steel", x, 157.2, [(.16, G), (.16, G + .3), (.075, G + .35), (.045, G + h), (.09, G + h), (.09, G + h + .15), (.01, G + h + .2)], 8)
+for x, h, f in ((-63.4, 11.6, "Turkey"), (-61.9, 15.4, "Turkey"), (-60.4, 11.6, "Ziraat")):
+    cloth(m, x, 157.2, G + h - .2, f, 1.65 if h < 12 else 2.1); m.lathe("Steel", x, 157.2, [(.16, G), (.16, G + .3), (.075, G + .35), (.045, G + h), (.09, G + h), (.09, G + h + .15), (.01, G + h + .2)], 8)
 for i in range(14): bollard(-98 + i * 2.55, 146.9)
 for i in range(3): bollard(-101 - i * .1, 150 + i * 2)
 fence((-136.8, 145.3), (-101.2, 145.3), ((-116.4, -106.6),)); fence((-61.5, 144.4), (-37, 143)); fence((-37, 143), (9, 145))

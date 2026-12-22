@@ -27,7 +27,7 @@ PACKS = {
 }
 CAST = {"towers", "blocks", "plaza", "ground", "roads"}
 # Roblox's own textures darken asphalt and grass, and looks.py makes up for that. The page draws plain colours, so these differ here.
-WEB = {("Roads", "Grass"): (104, 126, 66), ("Roads", "Dry"): (117, 112, 71), ("ZiraatA", "Edge"): (124, 131, 137), ("ZiraatB", "Edge"): (124, 131, 137), ("ZiraatA", "Dark"): (108, 116, 122), ("ZiraatB", "Dark"): (108, 116, 122)}
+WEB = {("Roads", "Grass"): (104, 126, 66), ("Roads", "Dry"): (117, 112, 71), ("ZiraatA", "Edge"): (124, 131, 137), ("ZiraatB", "Edge"): (124, 131, 137), ("ZiraatA", "Dark"): (108, 116, 122), ("ZiraatB", "Dark"): (108, 116, 122), **{(n, k): c for n in ("ZiraatA", "ZiraatB") for k, c in dict(SeamGlass=(40, 48, 56), SeamSlat=(62, 70, 77)).items()}}
 WEB_MATERIAL = {"Asphalt": .7, "Cobblestone": .85}
 linear = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 
@@ -72,8 +72,8 @@ def kind(mat, material, model):
 SOFT = {"Leaf", "LeafDark", "Sage", "Straw", "Gold", "GoldTip", "Silver", "Bloom", "Rust", "Rust2", "RustTip", "Tuft", "Rosemary", "Rosemary2", "RedBed", "RedBed2", "Scrub", "Scrub2", "Stalk", "Conifer", "Pine", "Shrub"}
 
 
-def arms(P, I):
-    """Barrier arms at the gates (short red, white or yellow pieces hanging at waist height) let people pass."""
+def parts(P, I):
+    """Connected part of every triangle, and the bounds of the parts."""
     _, v = np.unique(np.round(P * 50).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(-1)[I]; root = np.arange(v.max() + 1)
     while True:
         r2 = root.copy(); low = root[v].min(1)
@@ -82,7 +82,19 @@ def arms(P, I):
         if (r2 == root).all(): break
         root = r2
     g = root[v[:, 0]]; T = P[I]; lo, hi = np.full((len(root), 3), 1e9), np.full((len(root), 3), -1e9)
-    np.minimum.at(lo, g, T.min(1)); np.maximum.at(hi, g, T.max(1)); s = hi - lo
+    np.minimum.at(lo, g, T.min(1)); np.maximum.at(hi, g, T.max(1)); return g, lo, hi
+
+
+def carpets(P, I):
+    """Wide flat layers of leaves are the visible ground of a flower bed: people stand on them."""
+    g, lo, hi = parts(P, I); T = P[I]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); area, flat = np.zeros(len(lo)), np.zeros(len(lo))
+    np.add.at(area, g, np.linalg.norm(n, axis=1)); np.add.at(flat, g, np.maximum(n[:, 1], 0)); s = hi - lo
+    return ((s[:, [0, 2]].min(1) > 1.2) & (flat > .9 * area))[g]
+
+
+def arms(P, I):
+    """Barrier arms at the gates (short red, white or yellow pieces hanging at waist height) let people pass."""
+    g, lo, hi = parts(P, I); s = hi - lo
     bar = (s[:, 1] < .3) & (s[:, [0, 2]].max(1) < 2.5) & (s[:, [0, 2]].min(1) < .35)
     r, c = np.clip(((lo[:, 2] + 380) * 2).astype(int), 0, F.shape[0] - 1), np.clip(((lo[:, 0] + 620) * 2).astype(int), 0, F.shape[1] - 1); above = lo[:, 1] - F[r, c]
     return (bar & (above > .55) & (above < 1.5))[g]
@@ -115,6 +127,7 @@ for pack, models in PACKS.items():
             m = j["materials"][key]; rgb, material, _ = look(n, key, m); f = WEB_MATERIAL.get(m["material"]); rgb = WEB.get((n, key)) or (tuple(v * f for v in m["color"]) if f else rgb); C = np.empty((len(P), 4)); C[:, :3] = linear(np.array(rgb) / 255); C[:, 3] = 1 - m["transparency"]
             soft = np.full(len(I), key in SOFT or n == "CityTrees")
             if key in ("Red", "White", "Yellow", "Orange"): soft |= arms(P, I)
+            if key in SOFT: soft &= ~carpets(P, I)
             for loose in (False, True):
                 if (soft == loose).any(): G[kind(m, material, n) + ("|soft" if loose else "")].append((P, N, C, I[soft == loose]))
             lo, hi = np.minimum(lo, P.min(0)), np.maximum(hi, P.max(0)); total += len(I)
@@ -157,18 +170,15 @@ for a in {v["atlas"] for v in look_.values()}:
 
 # ---- terrain, continued beyond the mapped area by plain land that fades into the haze
 R = json.load(open(CACHE + "terrain-built.json")); H = np.array(R["h"], np.float32); g, x0, z0 = R["grid"], R["x0"], R["z0"]; nz, nx = H.shape; zz, xx = np.mgrid[0:nz, 0:nx]
-import re
-tiles = [t.split(",") for f in sorted(os.listdir(ROOT + "/src/Server/WorldBuild/FloorData")) for t in re.search(r'return "(.*)"', open(ROOT + "/src/Server/WorldBuild/FloorData/" + f).read(), re.S)[1].split()]
-F_ = np.array(tiles, float) / (100, 100, 100, 100, 100, 1000, 1000)                       # x, y, z, width, depth, slopes
 ri, ci = np.clip(((z0 + zz * g + 380) * 2).astype(int), 0, F.shape[0] - 1), np.clip(((x0 + xx * g + 620) * 2).astype(int), 0, F.shape[1] - 1); covered = (F[ri, ci] > H + .2) & (np.abs(z0 + zz * g) < 379) & (np.abs(x0 + xx * g) < 619)
 # ramps under a deck: the ground there must not fill them
 H = H.copy(); low = 0
-for x, y, z, w, d, sx, sz in F_:
+for x, y, z in json.load(open(ROOT + "/tools/campus/ramps.json")):          # points on the ramps around block M
     u, q = (x - x0) / g, (z - z0) / g; i, k = int(u), int(q)
     if not (0 <= i < nx - 1 and 0 <= k < nz - 1): continue
     f, e = u - i, q - k; h = (H[k, i] * (1 - f) + H[k, i + 1] * f) * (1 - e) + (H[k + 1, i] * (1 - f) + H[k + 1, i + 1] * f) * e
     if h > y + .12 and covered[k:k + 2, i:i + 2].any(): S_ = H[k:k + 2, i:i + 2]; S_[covered[k:k + 2, i:i + 2]] = np.minimum(S_, y - .8)[covered[k:k + 2, i:i + 2]]; low += 1
-print("ground lowered under", low, "ramp tiles")
+print("ground lowered at", low, "points of ramps")
 P = np.stack([x0 + xx * g, H, z0 + zz * g], -1).reshape(-1, 3); dx, dz = np.gradient(H, g, axis=1), np.gradient(H, g, axis=0); N = np.stack([-dx, np.ones_like(H), -dz], -1).reshape(-1, 3); N /= np.linalg.norm(N, axis=1)[:, None]
 a = (zz[:-1, :-1] * nx + xx[:-1, :-1]).ravel(); I = np.concatenate([np.c_[a, a + nx, a + 1], np.c_[a + 1, a + nx, a + nx + 1]]); UV = np.c_[(xx / (nx - 1)).ravel(), (zz / (nz - 1)).ravel()]
 # ---- the space under the plaza, reached down the garage ramps: a concrete ceiling (floors are only drawn from above) and a grey floor

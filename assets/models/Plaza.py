@@ -47,7 +47,11 @@ def tri_up(M, key, a, b, c):
 def quad_up(M, key, r, y): tri_up(M, key, *[(x, y, z) for x, z in r[:3]]); tri_up(M, key, *[(x, y, z) for x, z in (r[0], r[2], r[3])])
 
 
+PODS = unary_union([R(141.4, 185.4, 100, 111.3), R(141.4, 185.4, -110.2, -99)])        # the entrance vaults of VakifA and VakifB are open down to the road: no paving across them
+
+
 def emit(M, key, p, y):
+    if p.intersection(PODS).area > .03: return [emit(M, key, q, y) for q in polys(p.difference(PODS))]
     x0, z0, x1, z1 = p.bounds
     if max(x1 - x0, z1 - z0) > 150:                                   # keep triangles short enough for the mesh size limit and for culling
         c = (box(x0, z0, (x0 + x1) / 2, z1), box((x0 + x1) / 2, z0, x1, z1)) if x1 - x0 > z1 - z0 else (box(x0, z0, x1, (z0 + z1) / 2), box(x0, (z0 + z1) / 2, x1, z1))
@@ -764,7 +768,7 @@ for x, z in ((-291, 7.6), (-268, 8.8), (-242, 7.5), (-211, 8.7), (-176, 7.6), (-
     r = rect(x - .32, x + .32, z - .32, z + .32); r = r + r[:1]; line("Lamp", r, .02)
 
 # ---- trees of the landscape plan that still have room -----------------------------------------------------------
-TREES = open(os.path.join(ROOT, "src/Server/WorldBuild/TreeData.luau")).read().split("local lower")[0]
+TREES = json.load(open(os.path.join(ROOT, "assets/models/plaza_trees.json")))     # kind, in a planter or not, places; read off the landscape plan
 busy = unary_union([holes.buffer(.9), own.buffer(.8), R(-300, 262, -3.6, 4.6), R(-78, 78, -16, 15.4)])
 BODIES = []                                                           # filled by the pavilions below
 PLACED = unary_union([NW, SQ.buffer(3), R(-95, -1, 41, 63), R(-182, -118, 8, 21), R(286, 362, -16.5, 13.4)])      # planted by hand above
@@ -772,14 +776,14 @@ PLACED = unary_union([NW, SQ.buffer(3), R(-95, -1, 41, 63), R(-182, -118, 8, 21)
 
 def plant_rest():
     solid = unary_union([busy] + [Polygon(r).buffer(.7) for r in BODIES]); inner = prep(deck.buffer(-1)); solid = prep(solid)
-    for kind, bx, pts in re.findall(r'kind = "(\w+)",(?: box = (\w+),)? at = \{([^}]*)\}', TREES):
-        n = [float(t) for t in pts.replace("\n", " ").split(",") if t.strip()]
-        for x, z in zip(n[::2], n[1::2]):
+    for g in TREES:
+        kind = g["kind"]
+        for x, z in g["at"]:
             if -430 < x < -402 and 48 < z < 84 or -414 < x < -300 and -30 < z < 48: continue      # west court and its plaza are placed above
             if x > 300 and 14 < z < 18: z = 15.6
             if PLACED.contains(Point(x, z)): continue
             if not inner.contains(Point(x, z)) or solid.contains(Point(x, z)) or any(hypot(x - a, z - b) < r + 1.2 for a, b, r in OCC): continue
-            tree(kind, x, z, bx == "true", 45 if x < -300 or x > 270 else 0, 1.5)
+            tree(kind, x, z, g["box"], 45 if x < -300 or x > 270 else 0, 1.5)
 
 
 def pits():
@@ -1124,7 +1128,7 @@ v.block("Fascia", 355.6, 360.4, 0, .5, -66, -63.4)
 planter(119.2, AX, 0, 8, 1.05, False, False, 6.6); m.tree("Magnolia", 117.1, .95, AX, 1); m.tree("Magnolia", 121.3, .95, AX, 1.05); mass("Hedge", R(115.6, 122.8, -2.4, -1.4), .45, .95, step=1.6); mass("Hedge", R(115.6, 122.8, 2.4, 3.4), .45, .95, step=1.6)
 plant_rest(); furnish(); pits(); [lay_clumps(*c) for c in CLUMPS]
 # the walkable deck, cut into simple pieces at the edges of the openings
-solid = deck.difference(unary_union([p for p in sky_holes] + [Polygon(SUNK)] + COURTS + [p for p, _ in POOLS] + [p for p, _ in ESC]))
+solid = deck.difference(unary_union([PODS] + [p for p in sky_holes] + [Polygon(SUNK)] + COURTS + [p for p, _ in POOLS] + [p for p, _ in ESC]))
 def pieces(g, d=0):
     for p in polys(g):
         if not p.interiors or d > 9: m.collider(ring_of(p.simplify(.05)), -.6, 0); continue

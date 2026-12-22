@@ -431,7 +431,7 @@ def vakif(m, G, g):
         m.panel("Pole", e, 0, e.L, y + .44, y + .46, .012)
     roof = obb(c[0] + u[0] * .6, c[1] + u[1] * .6, 12, 4.9, yaw); m.prism("Navy", roof, y + 3.15, y + 3.85, bottom=True)
     leg = obb(c[0] + u[0] * 5.8, c[1] + u[1] * 5.8, .8, 3.6, yaw); m.wall("Navy", leg, y - .4, y + 3.15); m.collider(leg, y - .4, y + 3.15)
-    for i, f in enumerate(("Red", "Yellow", "Yellow")): x, z = ((151.8, -153.2), (151.7, -154.7), (153, -155.2))[i]; flagpole(m, x, z, g(x, z) + .13, 11.2 - i * .7, f, 15 + i * 22)
+    for i, f in enumerate(("Turkey", "Vakif", "Vakif")): x, z = ((151.8, -153.2), (151.7, -154.7), (153, -155.2))[i]; flagpole(m, x, z, g(x, z) + .13, (13.4, 10.6, 9.9)[i], f)
     for x, z, dx in ((151.7, -149.4, -1), (157.9, -147.6, 1), (163.2, -147.2, 1)):
         yy = g(x, z); m.prism("OrangeSign", obb(x, z, .32, .42, yaw), yy, yy + 1.1); m.collider(obb(x, z, .4, .5), yy, yy + 1.1)
         for k in range(5): a, b = .2 + k * .62, .2 + (k + 1) * .62; m.beam("Yellow" if k % 2 else "White", (x + dx * u[0] * a, yy + .92, z + dx * u[1] * a), (x + dx * u[0] * b, yy + .92, z + dx * u[1] * b), .07, .09, k in (0, 4))
@@ -750,7 +750,7 @@ def kl(m, G, g):
     for r in (P((227.4, -127.4), (246, -124.8), (243.6, -123), (234, -123.2), (230.6, -120.8), (229.4, -117), (229.4, -112.2), (227.4, -112.2)), P((259, -115.6), (283, -113.9), (283, -112.6), (259, -112.6)), P((308, -119.4), (334, -122.4), (334, -121.2), (322, -118.7), (310, -118.7))):
         r = r.intersection(G.rest); G.bed("Soil", r, "Granite", .25, .35, .28); grass(m, r.buffer(-.35), g, .72, ("Sage", "Hedge", "Straw", "Sage", "Hedge"), .7, int(r.bounds[0]), 6, .28)
     r = rect(236.9, 243.5, -116.3, -113.3); y = g(240, -115); m.prism("Slate", offset(r, .05), y - .3, y + 1.5); louvrebox(m, r, y + 1.3, 1.55, "Pale", "LouvreDark", .17, .3, .05)
-    for i, f in enumerate(("White", "Red", "White")): x = 251.6 + i * 2.2; flagpole(m, x, -114.6 + i * .2, g(x, -114.6), 10.5, f, 25)
+    for i, f in enumerate(("Centre", "Turkey", "Fund")): x = 251.6 + i * 2.2; flagpole(m, x, -114.6 + i * .2, g(x, -114.6), 10.5, f)
     for x, z in ((231, -126.2), (257, -122), (272, -121.2), (288, -119.4), (305, -118.4), (322, -121.2), (338, -114)): mast(m, x, z, g(x, z), 5.6, 4)
     for x, z in ((-1, 0),): pass
     hut(m, rect(336.4, 339.4, -114.6, -112.4), g(338, -113), 2.7); boom(m, 343.2, -124.6, g(343, -124), 1, 0, 5, "White", "Navy")
@@ -767,7 +767,7 @@ def aside(m, G, g):
     for i, (t, l, h) in enumerate(((8, 5.4, 1.9), (14, 4.8, 2.1), (19.6, 4.6, 2.2), (25, 4.4, 2.4), (30.4, 4.4, 3.0))):
         x, z = FACE(t, 8.4); louvrebox(m, obb(x, z, l, 3.1, yaw), g(x, z), h, step=.17)
     for t in (6, 17, 29, 40, 52, 63, 74, 86, 98): x, z = FACE(t, 9.6 if t < 32 or t > 70 else 11.4); mast(m, x, z, g(x, z), 5.6, 5, yaw)
-    for i, f in enumerate(("White", "Red", "White")): x, z = FACE(2.5 - i * 3.4, 12.6 - i * .6); flagpole(m, x, z, g(x, z), 10.8, f, 115)
+    for i, f in enumerate(("Centre", "Turkey", "Fund")): x, z = FACE(2.5 - i * 3.4, 12.6 - i * .6); flagpole(m, x, z, g(x, z), 10.8, f)
     for t in (36, 47, 66, 78): x, z = FACE(t, 9.8); r = obb(x, z, 3, .9, yaw); y = g(x, z); m.prism("Granite", r, y - .1, y + .4, top=False); m.prism("Slat", offset(r, .05), y + .4, y + .52, bottom=True)
 
 
@@ -794,7 +794,7 @@ def round_(m, G, g):
     plainwall(m, outline((431.6, 4.6), (427.4, 10)), g, .95); plainwall(m, outline((448.2, -17), (438.4, -4.4)), g, .95)
     for x, z in ((437.4, -8), (447, -20), (429, 9)): mast(m, x, z, g(x, z), 5.6, 2, 40)
     # N: paved strip with bench blocks, flags at the bend
-    for i, f in enumerate(("White", "Red", "White")): x, z = 487.6 + i * 1.7, -101.4 + i * -2.2 + 1; flagpole(m, x, z, g(x, z), 11.2, f, 60)
+    for i, f in enumerate(("Centre", "Turkey", "Fund")): x, z = 487.6 + i * 1.7, -101.4 + i * -2.2 + 1; flagpole(m, x, z, g(x, z), 11.2, f)
     for x, z in ((459.6, -44), (468, -66), (476.4, -80), (489.4, -108)): mast(m, x, z, g(x, z), 5.6, 3, 60)
     # drum: drive with its red gate, lawn edge
     core = drum_core(); lo = lambda x, z: g(x, z) - .6; sheet(m, "Panel", core, lo, -17.62); L = LineString(core); n = round(L.length / 2.6)
@@ -806,7 +806,7 @@ def round_(m, G, g):
     # M: narrow planted strip under the wall, flags at the link
     for a, b in (((352, -127.6), (374, -131.4)), ((378, -132.6), (418, -146.4))):
         p = outline(a, b, 1.1); r = P(*(p + shifted(p, -1.25)[::-1])); G.bed("Soil", r, "Granite", .14, .25, .2); grass(m, r, g, .95, ("Sage", "Hedge", "Hedge"), .6, int(a[0]), 5, .2)
-    for i, f in enumerate(("White", "Red", "White")): x = 362 + i * 3.6; z = -128.3 - i * 1.0; flagpole(m, x, z + .4, g(x, z), 10.8, f, 25)
+    for i, f in enumerate(("Fund", "Turkey", "Centre")): x = 362 + i * 3.6; z = -128.3 - i * 1.0; flagpole(m, x, z + .4, g(x, z), 10.8, f)
     for x, z in ((351.6, -126.6), (386, -134.4), (408, -141.6)): mast(m, x, z, g(x, z), 5.6, 3)
 
 
