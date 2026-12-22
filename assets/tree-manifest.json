@@ -1,0 +1,510 @@
+{
+ "asset_id": 111339330365416,
+ "textures": {
+  "magnolia": 114691457772560,
+  "clipped": 133244568000639,
+  "olive": 80122919760558,
+  "cloud": 104489228944087,
+  "twig": 128121870920486
+ },
+ "trees": {
+  "MagnoliaA": {
+   "wood_color": [
+    129,
+    113,
+    91
+   ],
+   "objects": [
+    {
+     "name": "MagnoliaA_Wood",
+     "mesh_id": 134955058560669,
+     "atlas": null,
+     "min_m": [
+      -0.7455,
+      -0.3,
+      -0.7322
+     ],
+     "max_m": [
+      0.8912,
+      4.3874,
+      0.7637
+     ],
+     "triangles": 1584
+    },
+    {
+     "name": "MagnoliaA_Leaves",
+     "mesh_id": 98820058623102,
+     "atlas": "magnolia",
+     "min_m": [
+      -1.2126,
+      1.9903,
+      -1.2299
+     ],
+     "max_m": [
+      1.3274,
+      4.9,
+      1.2561
+     ],
+     "triangles": 1876
+    }
+   ]
+  },
+  "MagnoliaB": {
+   "wood_color": [
+    129,
+    113,
+    91
+   ],
+   "objects": [
+    {
+     "name": "MagnoliaB_Wood",
+     "mesh_id": 107920436856099,
+     "atlas": null,
+     "min_m": [
+      -0.9235,
+      -0.3,
+      -0.9232
+     ],
+     "max_m": [
+      0.8838,
+      4.7321,
+      0.8647
+     ],
+     "triangles": 1584
+    },
+    {
+     "name": "MagnoliaB_Leaves",
+     "mesh_id": 133603359977309,
+     "atlas": "magnolia",
+     "min_m": [
+      -1.4138,
+      2.0529,
+      -1.3615
+     ],
+     "max_m": [
+      1.3662,
+      5.2,
+      1.3875
+     ],
+     "triangles": 1876
+    }
+   ]
+  },
+  "MagnoliaC": {
+   "wood_color": [
+    129,
+    113,
+    91
+   ],
+   "objects": [
+    {
+     "name": "MagnoliaC_Wood",
+     "mesh_id": 80293790449536,
+     "atlas": null,
+     "min_m": [
+      -0.7903,
+      -0.3,
+      -0.629
+     ],
+     "max_m": [
+      0.7274,
+      4.067,
+      0.6165
+     ],
+     "triangles": 1584
+    },
+    {
+     "name": "MagnoliaC_Leaves",
+     "mesh_id": 105825909233199,
+     "atlas": "magnolia",
+     "min_m": [
+      -1.1875,
+      1.9859,
+      -1.0641
+     ],
+     "max_m": [
+      1.1325,
+      4.6,
+      1.0695
+     ],
+     "triangles": 1876
+    }
+   ]
+  },
+  "MagnoliaSlim": {
+   "wood_color": [
+    129,
+    113,
+    91
+   ],
+   "objects": [
+    {
+     "name": "MagnoliaSlim_Wood",
+     "mesh_id": 105391754334289,
+     "atlas": null,
+     "min_m": [
+      -0.4516,
+      -0.3,
+      -0.3966
+     ],
+     "max_m": [
+      0.4117,
+      4.0877,
+      0.3955
+     ],
+     "triangles": 1448
+    },
+    {
+     "name": "MagnoliaSlim_Leaves",
+     "mesh_id": 86614008357401,
+     "atlas": "magnolia",
+     "min_m": [
+      -0.7815,
+      1.0017,
+      -0.7487
+     ],
+     "max_m": [
+      0.7585,
+      4.6,
+      0.7864
+     ],
+     "triangles": 2016
+    }
+   ]
+  },
+  "ClippedA": {
+   "wood_color": [
+    123,
+    113,
+    93
+   ],
+   "objects": [
+    {
+     "name": "ClippedA_Wood",
+     "mesh_id": 122377772118818,
+     "atlas": null,
+     "min_m": [
+      -0.6543,
+      -0.3,
+      -0.6734
+     ],
+     "max_m": [
+      0.6485,
+      3.9289,
+      0.7304
+     ],
+     "triangles": 1244
+    },
+    {
+     "name": "ClippedA_Leaves",
+     "mesh_id": 75671410084775,
+     "atlas": "clipped",
+     "min_m": [
+      -1.0948,
+      2.5863,
+      -1.1086
+     ],
+     "max_m": [
+      1.029,
+      4.4,
+      1.1514
+     ],
+     "triangles": 2660
+    }
+   ]
+  },
+  "ClippedB": {
+   "wood_color": [
+    123,
+    113,
+    93
+   ],
+   "objects": [
+    {
+     "name": "ClippedB_Wood",
+     "mesh_id": 126338148553901,
+     "atlas": null,
+     "min_m": [
+      -0.6808,
+      -0.3,
+      -0.6222
+     ],
+     "max_m": [
+      0.6603,
+      3.7436,
+      0.656
+     ],
+     "triangles": 1244
+    },
+    {
+     "name": "ClippedB_Leaves",
+     "mesh_id": 74881936636718,
+     "atlas": "clipped",
+     "min_m": [
+      -1.0925,
+      2.5092,
+      -1.0306
+     ],
+     "max_m": [
+      1.0775,
+      4.2,
+      1.0423
+     ],
+     "triangles": 2660
+    }
+   ]
+  },
+  "OliveA": {
+   "wood_color": [
+    105,
+    92,
+    75
+   ],
+   "objects": [
+    {
+     "name": "OliveA_Wood",
+     "mesh_id": 135927698505103,
+     "atlas": null,
+     "min_m": [
+      -0.9653,
+      -0.3,
+      -0.9055
+     ],
+     "max_m": [
+      0.9479,
+      3.0311,
+      0.9519
+     ],
+     "triangles": 1724
+    },
+    {
+     "name": "OliveA_Leaves",
+     "mesh_id": 132392036819543,
+     "atlas": "olive",
+     "min_m": [
+      -1.5026,
+      1.2341,
+      -1.4634
+     ],
+     "max_m": [
+      1.4946,
+      3.6,
+      1.5366
+     ],
+     "triangles": 1728
+    }
+   ]
+  },
+  "OliveB": {
+   "wood_color": [
+    105,
+    92,
+    75
+   ],
+   "objects": [
+    {
+     "name": "OliveB_Wood",
+     "mesh_id": 116981061193802,
+     "atlas": null,
+     "min_m": [
+      -0.9216,
+      -0.3,
+      -0.8501
+     ],
+     "max_m": [
+      0.6685,
+      2.4806,
+      0.8191
+     ],
+     "triangles": 1378
+    },
+    {
+     "name": "OliveB_Leaves",
+     "mesh_id": 114951186153859,
+     "atlas": "olive",
+     "min_m": [
+      -1.3464,
+      0.9775,
+      -1.3314
+     ],
+     "max_m": [
+      1.1455,
+      3.0,
+      1.2686
+     ],
+     "triangles": 1728
+    }
+   ]
+  },
+  "CloudA": {
+   "wood_color": [
+    132,
+    112,
+    82
+   ],
+   "objects": [
+    {
+     "name": "CloudA_Wood",
+     "mesh_id": 100541033428702,
+     "atlas": null,
+     "min_m": [
+      -0.5474,
+      -0.3,
+      -0.6714
+     ],
+     "max_m": [
+      0.6595,
+      2.2416,
+      0.5112
+     ],
+     "triangles": 1494
+    },
+    {
+     "name": "CloudA_Leaves",
+     "mesh_id": 80233679816529,
+     "atlas": "cloud",
+     "min_m": [
+      -0.8353,
+      0.0743,
+      -0.9249
+     ],
+     "max_m": [
+      0.9447,
+      2.5,
+      0.801
+     ],
+     "triangles": 2860
+    }
+   ]
+  },
+  "CloudB": {
+   "wood_color": [
+    132,
+    112,
+    82
+   ],
+   "objects": [
+    {
+     "name": "CloudB_Wood",
+     "mesh_id": 75642637561254,
+     "atlas": null,
+     "min_m": [
+      -0.4822,
+      -0.3,
+      -0.4796
+     ],
+     "max_m": [
+      0.5442,
+      1.8331,
+      0.496
+     ],
+     "triangles": 1222
+    },
+    {
+     "name": "CloudB_Leaves",
+     "mesh_id": 86464482503194,
+     "atlas": "cloud",
+     "min_m": [
+      -0.7505,
+      0.0478,
+      -0.7476
+     ],
+     "max_m": [
+      0.7995,
+      2.1,
+      0.7749
+     ],
+     "triangles": 2340
+    }
+   ]
+  },
+  "BareRed": {
+   "wood_color": [
+    178,
+    160,
+    138
+   ],
+   "objects": [
+    {
+     "name": "BareRed_Wood",
+     "mesh_id": 74619643376571,
+     "atlas": null,
+     "min_m": [
+      -0.4054,
+      -0.3,
+      -0.4489
+     ],
+     "max_m": [
+      0.5027,
+      3.1475,
+      0.5777
+     ],
+     "triangles": 1312
+    },
+    {
+     "name": "BareRed_Leaves",
+     "mesh_id": 139154506142574,
+     "atlas": "twig",
+     "min_m": [
+      -0.8697,
+      1.6944,
+      -0.7845
+     ],
+     "max_m": [
+      1.0003,
+      3.6,
+      0.9892
+     ],
+     "triangles": 624
+    }
+   ]
+  },
+  "BareTall": {
+   "wood_color": [
+    136,
+    122,
+    106
+   ],
+   "objects": [
+    {
+     "name": "BareTall_Wood",
+     "mesh_id": 102756829792815,
+     "atlas": null,
+     "min_m": [
+      -0.6804,
+      -0.3,
+      -0.5938
+     ],
+     "max_m": [
+      0.6671,
+      6.0258,
+      0.3728
+     ],
+     "triangles": 972
+    },
+    {
+     "name": "BareTall_Leaves",
+     "mesh_id": 116015242359056,
+     "atlas": "twig",
+     "min_m": [
+      -1.1303,
+      2.8392,
+      -0.9289
+     ],
+     "max_m": [
+      1.0597,
+      6.5,
+      0.6646
+     ],
+     "triangles": 300
+    }
+   ],
+   "leaf_tint": [
+    176,
+    190,
+    196
+   ]
+  }
+ },
+ "roughness": 125534944002140
+}

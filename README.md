@@ -19,7 +19,7 @@ step-by-step workflow. The parts that matter for this repo:
 | Working place | `studio/IFM.rbxl`, linked from `IFM.rbxl` in the repo root. Git ignores it. Back it up by copying it to `studio/IFM-backup-<date>-<note>.rbxl`. |
 | Script sync | Rojo serves [live.project.json](live.project.json) on port 34872 inside that network. The local plugin auto-connects when `ServerStorage` has the boolean attribute `IFMLiveSync`. A `make serve` on the host can't reach this Studio. |
 | Agent control | T3's `roblox-studio` MCP server provides `list_roblox_studios`, `execute_luau`, `screen_capture`, `start_stop_play` and `save_place`. Studio IDs change when the place is reopened. |
-| Tower meshes | `assets/blender/<Id>.py` builds each hero tower in Blender. Blender isn't installed on the laptop, so they run headless on a Colab CPU runtime through the `colab` CLI. The output GLBs land in `studio/uploads/`, which Git ignores. |
+| Meshes | `assets/models/<Name>.py` writes each model as a GLB in plain Python (numpy, shapely), without Blender. The files land in `studio/uploads/models/`, which Git ignores. |
 | Importing meshes | In Studio, use **Home → Import** (Import 3D). This uploads Mesh assets to the place owner's account. Studio's file dialog under Wine drops typed characters and turns `\` into `*`, so double-click your way to `studio/uploads` and open one file at a time. The asset IDs are recorded in `studio/uploads/roblox-assets.json`. |
 
 Mesh uploads can also run headless through MCP (`open_cloud_invoke`). MCP
@@ -104,14 +104,14 @@ level). The ring road is 6.9 m lower, at +77.00 m. One stud is 0.28 m.
 
 | Module | Contents |
 | --- | --- |
-| `Campus.luau` | Entry point. Runs the sections and creates the tower meshes |
-| `Ground.luau` | Terrain, roads, surrounding buildings, raised deck, paving |
-| `Blocks.luau` | Office blocks A–N, Kuveyt Türk, Halk and Vakıf podiums |
-| `Street.luau` | Pavilions, skylights, trees, lamps, benches |
-| `Kit.luau` | Shared shapes and the material palette |
-| `SiteData`, `SurroundData`, `TerrainData`, `CampusData` | Generated; don't edit by hand |
+| `Campus.luau` | Entry point: terrain, models, floor, spawn, lighting |
+| `Models.luau` | Creates meshes, collision solids, lettering and trees; colours matched to photos |
+| `Ground.luau` | Writes the smooth terrain |
+| `Trees.luau` | Clones the tree meshes |
+| `Kit.luau` | Blocks and prisms for the invisible collision solids |
+| `ModelData/`, `TerrainData`, `CoverData`, `FloorData/`, `TreeMeshes` | Generated; don't edit by hand |
 
-Run it from the command bar or MCP `execute_luau`:
+Run it from the command bar or MCP `execute_luau` (about two minutes):
 
 ```lua
 local wb = game.ServerScriptService.Server.WorldBuild:Clone()
@@ -119,32 +119,71 @@ print(require(wb.Campus).build())
 ```
 
 Cloning the folder bypasses the `require` cache after Rojo syncs new source.
-The builder replaces everything under `Workspace.IFC` and rewrites Terrain.
-Pass `{ only = { Street = true } }` to rebuild single sections: `Terrain`,
-`Roads`, `City`, `Deck`, `Blocks`, `Towers`, `Street`.
+The builder replaces everything under `Workspace.IFC` and rewrites Terrain. Pass
+`{ only = { BlockA = true } }` to rebuild single models by name, `Terrain`, or
+`Floor`.
 
-The towers and the mosque are meshes. `assets/tower-manifest.json` lists each
-object's Roblox mesh ID, bounds and material, and the builder creates them from
-that, so there is nothing to import by hand. To change one:
+### Changing a model
 
-1. Edit its script in `assets/blender/` and run `blender -b -P <Id>.py`. The GLB
-   and a JSON sidecar go to `studio/uploads/`, which Git ignores.
+1. Edit `assets/models/<Name>.py` and run it with a Python that has numpy,
+   scipy, shapely and mapbox_earcut (on the laptop
+   `~/.cache/ifm-dem/venv/bin/python`). `kit.py` is the toolkit. `view.py`
+   renders the models from the camera of a reference photo.
 2. Upload the GLB as a Model through Open Cloud (see AGENTS.md). Uploads are
-   permanent.
-3. Load the model once in Studio to read its mesh IDs, then update the manifest
-   and run `gen_luau.py`. Roblox stores the meshes turned 180° about the vertical
-   axis; the builder turns them back.
+   permanent. "Unknown Error" is usually temporary: upload the same file again.
+3. Load the model once in Studio and print its mesh IDs in the format described
+   in `tools/campus/read_mesh_ids.py`. Run that script on the Studio log, then
+   `python3 -I tools/campus/gen_models.py`. `--status` lists models whose export
+   no longer matches the upload.
+4. Rebuild the model in Studio. Roblox stores the meshes turned 180° about the
+   vertical axis; the builder turns them back.
 
-The generated modules come from `tools/campus/`: `digitize.py` traces the
-architects' plan, `terrain.py` grades the ground and roads, `gen_site.py` writes
-the Luau, and `gen_luau.py assets/tower-manifest.json
-src/Server/WorldBuild/CampusData.luau` writes mesh IDs, bounds and colours. The first two need
-reference files that aren't in this repo.
+Changes to collision solids, lettering or trees need no upload, only steps 1 and
+4 with `gen_models.py` in between. Colours matched in Studio are in `Models.luau`.
 
-Ground data: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence
-and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and
-ESA; all rights reserved. Roads and building outlines: © OpenStreetMap
-contributors, ODbL.
+Trees are twelve uploaded meshes listed in `assets/tree-manifest.json`. To change
+them, run `assets/blender/trees.py`, then `tools/campus/leaf_backs.py` (back faces)
+and `tools/campus/leaf_textures.py` (leaf images), upload the results, update the
+manifest and run `gen_trees.py assets/tree-manifest.json
+src/Server/WorldBuild/TreeMeshes.luau`. The builder bakes each leaf texture once and
+clones it. If it stops with a texture error, Roblox's upload limit was reached:
+wait a minute and rebuild.
+
+### Terrain and floor
+
+These steps need reference files that aren't in this repo:
+
+1. `terrain.py` grades the ground, and `assets/models/Roads.py --cap FILE`
+   lowers it under the roads. The models stand on the result, `terrain.json`.
+2. `terrain_cap.py` buries the terrain under all paving (`terrain-built.json`).
+   Roblox draws distant terrain with coarse blocks that would stick out.
+3. `landcover.py` finds grass, soil, paving, houses and trees of the wider city.
+4. `gen_site.py` writes `TerrainData.luau` and `CoverData.luau`.
+5. `floor_tiles.py` writes `FloorData/`: about 25,000 invisible tiles that
+   players walk on. Roblox simplifies the collision shape of long ground meshes
+   so much that players would float or sink, so those meshes don't collide.
+
+Repeat steps 2, 4 and 5 after changing a ground model. To check the floor, put
+the `FloorCheck.luau` from `floor_surface.py` next to the builder, compare its
+heights with raycasts in Studio in both directions, too low and too high, and
+delete it again.
+
+### Judging the look
+
+Studio picks its graphics level by itself and can sit at 1 of 21 on the laptop,
+which breaks thin window lines into dashes. For screenshots set
+`settings().Rendering.EditQualityLevel = Enum.QualityLevel.Level21`, and
+`Automatic` again afterwards.
+
+### Data sources
+
+- Terrain: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and
+  Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA;
+  all rights reserved. Adapted.
+- Roads and building outlines: © OpenStreetMap contributors, ODbL.
+- Outlines of ordinary houses: Microsoft Global ML Building Footprints, ODbL.
+- Tree heights: Meta and World Resources Institute, Global Canopy Height Maps,
+  CC BY 4.0.
 
 ## Alternative two-way workflow
 

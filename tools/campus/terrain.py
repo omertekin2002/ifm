@@ -2,10 +2,12 @@
 
   uv run --with numpy,scipy,rasterio,shapely,opencv-python-headless python -I tools/campus/terrain.py CACHE_DIR
 CACHE_DIR holds cop.tif / cop40.tif (Copernicus GLO-30 N41/N40 E029), trace.json (digitize.py) and lean.json (satellite fit).
-Levels: plaza +83.90, ground floor and ring road +77.00 (architects' drawings); motorway about +70 (solved from an aerial photo);
-everything else Copernicus GLO-30, buildings and trees filtered out, lowered 2.5 m to agree with Esri's ground model.
+Levels: plaza +83.90, ground floor +77.00 (architects' drawings); ring road from assets/models/site_levels.py and the other
+roads near the campus from Street View (KNOWN below); everything else Copernicus GLO-30, buildings and trees filtered out, lowered 2.5 m to agree with Esri's ground model.
 """
 import json, math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/models'))
+from site_levels import ring_level
 import numpy as np, rasterio
 from scipy import ndimage as ni, sparse as sp
 from scipy.sparse.linalg import spsolve
@@ -25,7 +27,17 @@ def v2ll(X, Z):
     g = a * ((o[..., 0] / S + 1000) - 1j * (o[..., 1] / S + 560)) + b
     return g.imag / C['ky'] + C['lat0'], g.real / C['kx'] + C['lon0']
 kerb = Polygon(T['kerb']); ring = kerb.buffer(8.5, join_style=1); ringline = ring.exterior
-RING_Y = -6.9
+LOWER = -6.9
+# road surface levels read from Street View capture altitudes or solved cameras: x, z, y
+KNOWN = [(-601, 27, -23), (326, -167, -17.9), (453, -207, -17.4), (351, -215, -26.7), (505, 16, -7.9), (568, -86, -8.1), (339, 205, -7.4), (62.6, -343, -29.9), (-144, -278, -15.9),
+         (-625, 326, -46.9), (-619, -206, -40.9), (-611, -257, -41.9), (131, 315, -11.9), (204, 199, -1.5), (755, -163, -9.9), (-178, 301, -4.9)]
+# O-4 main line: one profile for all parallel carriageways (Google capture altitudes, level with the ring road's -6.9)
+MAIN = np.array([(-1100, 240, -14.9), (-784, 235, -14.9), (-448, 250, -13.9), (-395, 251, -13.6), (-291, 257, -13.1), (-182, 261, -12.2), (-63, 262, -10.9), (91, 254, -9), (213, 239, -7.9), (332, 218, -7), (455, 193, -6.2), (533, 165, -5.6), (607, 131, -5), (709, 78, -4.8)])
+def main_line(p):
+    L_ = LineString(MAIN[:, :2]); q = Point(*p); d_ = L_.project(q); c_ = np.r_[0, np.cumsum(np.hypot(*np.diff(MAIN[:, :2], axis=0).T))]
+    return L_.distance(q), float(np.interp(d_, c_, MAIN[:, 2]))
+# the far carriageway of Finans Caddesi stays high from X -407 to -225 while the campus side dips (Street View)
+SPLIT = lambda x: np.interp(x, [-407, -375, -330, -290, -250, -225], [0, .5, 1, 1, .5, 0])
 # ---- natural ground -------------------------------------------------------------------------------------------
 G = 6.25; xs = np.arange(-1000, 1000.1, G); zs = np.arange(-800, 800.1, G); X, Z = np.meshgrid(xs, zs)
 c1 = rasterio.open(D + '/cop.tif'); tr = c1.transform
@@ -78,9 +90,17 @@ layer = np.zeros(n); mot = np.zeros(n, bool)
 for h, l, path in segs:
     if l: layer[path[1:-1]] = l; wt[path[1:-1]] = .0005
     if h in ('motorway', 'trunk') and not l: mot[path] = True
+fast_ = np.zeros(n, bool)
+for h, l, path in segs:
+    if h.startswith(('motorway', 'trunk')): fast_[path] = True
+ml = [main_line(p) for p in pos]; on_main = fast_ & np.array([a_ < 27 for a_, _ in ml]) & (pos[:, 0] < 700); prof = np.array([b_ for _, b_ in ml])
 near = mot & (np.abs(pos[:, 0]) < 420) & (np.abs(pos[:, 1] - 245) < 70)
-target[near] = np.minimum(target[near], -13.5); wt[near] = .05
-target[fixed] = RING_Y; wt[fixed] = 50
+target[on_main] = prof[on_main]; wt[on_main] = 30
+target[fixed] = [ring_level(*p) for p in pos[fixed]]; wt[fixed] = 50
+for kx, kz, ky in KNOWN:                                    # nearest road node takes the measured level
+    dk = np.hypot(pos[:, 0] - kx, pos[:, 1] - kz); dk[fixed] = 1e9; k_ = int(dk.argmin())
+    if dk[k_] < 25: target[k_] = ky; wt[k_] = 8
+    else: print('  no road near', kx, kz, round(dk[k_]))
 # grade separation: every crossing of an elevated road over a lower one needs 6.4 m
 cross = []
 L = [(LineString(pos[pt]), l, pt) for h, l, pt in segs]
@@ -123,10 +143,13 @@ for h, l, pt in segs:
         dl[k0:k1, i0:i1] = np.where(near_, ds, dl[k0:k1, i0:i1]); yl[k0:k1, i0:i1] = np.where(near_, yy, yl[k0:k1, i0:i1])
         dn[k0:k1, i0:i1] = np.maximum(dn[k0:k1, i0:i1], np.where(ds < 60, yy - ex * .5, -1e9))
 Hh = np.minimum(np.maximum(Hh, dn), up)
-dr = distance(pts, ring.buffer(8.5)); plat = RING_Y - .45
-via = (X > 25) & (X < 450) & (Z < 0)                        # OSM: the north-east ring road is a viaduct here
-Hh = np.where(dr < 60, np.where(via, np.minimum(Hh, plat), np.clip(Hh, plat - dr * .5, plat + dr * .5)), Hh); Hh[dr == 0] = plat
+dr = distance(pts, ring.buffer(8.5)); lev = np.vectorize(ring_level)(X, Z); din = distance(pts, ringline)
+fade = np.clip((din - 30) / 40, 0, 1); inside = contains_xy(ring, X, Z)
+plat = np.where(inside, lev + (LOWER - lev) * fade, lev) - .45   # at the ring its own level, further in the lower floor
+via = (X > 130) & (X < 430) & (Z < 0)                       # the north-east ring road is a viaduct here
+Hh = np.where(dr < 60, np.where(via, np.minimum(Hh, plat), np.clip(Hh, plat - dr * .5, plat + dr * .5)), Hh); Hh = np.where(dr == 0, plat, Hh)
 Hh = np.where(dr == 0, np.where(via, np.minimum(plat, up), plat), np.minimum(Hh, up))
+hi = (X > -407) & (X < -225) & (Z < -179) & (Z > -215); f_ = SPLIT(X) * np.clip((Z + 215) / 20, 0, 1); Hh = np.where(hi, Hh + f_ * np.maximum(-1.8 - Hh, 0), Hh)
 print('surface', Hh.min().round(1), Hh.max().round(1), 'ASL', (Hh.min() + 83.9).round(1), (Hh.max() + 83.9).round(1))
 # ---- surrounding buildings ------------------------------------------------------------------------------------
 ctx = []
