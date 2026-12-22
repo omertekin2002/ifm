@@ -1,6 +1,8 @@
 PLACE ?= IFM.rbxl
 
-.PHONY: build watch serve studio-diff
+.PHONY: build watch serve studio-diff web web-deploy
+
+WEB_PYTHON ?= $(HOME)/.cache/ifm-dem/venv/bin/python
 
 build:
 	@mkdir -p build
@@ -21,3 +23,11 @@ studio-diff:
 	cp -R default.project.json src "$$tmp/"; \
 	rojo syncback "$$tmp/default.project.json" --input "$(PLACE)" --non-interactive; \
 	diff -ruN -x '*.meta.json' -x .DS_Store src "$$tmp/src" || test $$? -eq 1
+
+# The web page: same model files as Roblox, packed for the browser. Output in web/dist.
+web:
+	$(WEB_PYTHON) -I web/build/convert.py
+	cd web && npm ci --no-fund --no-audit && npm run pack && npm run build
+
+web-deploy: web
+	sh web/build/deploy.sh

@@ -6,6 +6,8 @@ headless build includes the Luau sources, a baseplate, and a spawn location.
 It runs without Studio or a plugin. The campus world itself lives in a saved
 place file and is generated with the [campus builder](#campus-builder).
 
+**[Look around the model in your browser](https://omertekin2002.github.io/ifm/)**, without Roblox. See [Web page](#web-page).
+
 ## Setup on the development laptop
 
 The maintainer's Linux laptop has no monitor attached and is reached remotely.
@@ -139,7 +141,8 @@ The builder replaces everything under `Workspace.IFC` and rewrites Terrain. Pass
    vertical axis; the builder turns them back.
 
 Changes to collision solids, lettering or trees need no upload, only steps 1 and
-4 with `gen_models.py` in between. Colours matched in Studio are in `Models.luau`.
+4 with `gen_models.py` in between. Colours matched in Studio are in
+`assets/looks.json`, which the web page uses too.
 
 Trees are twelve uploaded meshes listed in `assets/tree-manifest.json`. To change
 them, run `assets/blender/trees.py`, then `tools/campus/leaf_backs.py` (back faces)
@@ -177,13 +180,34 @@ which breaks thin window lines into dashes. For screenshots set
 
 ### Data sources
 
-- Terrain: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and
-  Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA;
-  all rights reserved. Adapted.
+- Terrain: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and ©
+  Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the
+  European Union and ESA; all rights reserved. The organisations in charge of
+  the Copernicus programme by law or by delegation do not incur any liability
+  for any use of the Copernicus WorldDEM-30.
 - Roads and building outlines: © OpenStreetMap contributors, ODbL.
 - Outlines of ordinary houses: Microsoft Global ML Building Footprints, ODbL.
 - Tree heights: Meta and World Resources Institute, Global Canopy Height Maps,
   CC BY 4.0.
+
+## Web page
+
+`web/` shows the same model with [three.js](https://threejs.org/) on GitHub
+Pages. It isn't a second model: `web/build/convert.py` reads the exports in
+`studio/uploads/models`, the colours in `assets/looks.json`, the trees and the
+terrain, and `web/build/pack.mjs` compresses them for the browser.
+
+| Command | What it does |
+| --- | --- |
+| `make web` | Converts, packs and builds the page into `web/dist` |
+| `make web-deploy` | The same, then publishes it by replacing the `gh-pages` branch |
+| `cd web && node build/shoot.mjs OUT_DIR` | Opens the built page in Chromium, photographs every view and measures speed. `--phone` emulates a phone |
+| `cd web && node build/test.mjs` | Checks controls, loading errors and phone gestures in the built page |
+
+Run `make web-deploy` after changing a model. It needs the exports and terrain
+files on the laptop, so GitHub can't build the page itself. Set `CHROMIUM` to a
+browser binary if Playwright's own isn't installed. Views and building names
+are in `web/src/places.js`.
 
 ## Alternative two-way workflow
 

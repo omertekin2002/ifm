@@ -10,7 +10,7 @@ return {
 		TanStone = { material = "Concrete", color = {180,156,132}, reflectance = 0, transparency = 0, shadow = true },
 		TanLine = { material = "Concrete", color = {156,132,110}, reflectance = 0, transparency = 0, shadow = true },
 		Recess = { material = "SmoothPlastic", color = {128,104,84}, reflectance = 0, transparency = 0, shadow = true },
-		Window = { material = "Glass", color = {62,74,84}, reflectance = 0.14, transparency = 0, shadow = false },
+		Window = { material = "Glass", color = {62,74,84}, reflectance = 0, transparency = 0, shadow = false },
 		Frame = { material = "SmoothPlastic", color = {232,230,224}, reflectance = 0, transparency = 0, shadow = false },
 		Balcony = { material = "Concrete", color = {206,200,188}, reflectance = 0, transparency = 0, shadow = true },
 		Tile = { material = "Slate", color = {168,92,68}, reflectance = 0, transparency = 0, shadow = true },

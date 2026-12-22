@@ -18,3 +18,9 @@
 # Mesh exports staged for Roblox upload
 /studio/uploads/
 __pycache__/
+
+# Web page: generated files
+node_modules/
+/web/.raw/
+/web/public/model/
+/web/dist/

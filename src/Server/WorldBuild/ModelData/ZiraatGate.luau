@@ -3,7 +3,7 @@ return {
 	materials = {
 		Concrete = { material = "Concrete", color = {158,153,142}, reflectance = 0, transparency = 0, shadow = true },
 		Streak = { material = "Concrete", color = {144,138,126}, reflectance = 0, transparency = 0, shadow = true },
-		Black = { material = "Glass", color = {28,32,36}, reflectance = 0.2, transparency = 0, shadow = true },
+		Black = { material = "Glass", color = {28,32,36}, reflectance = 0, transparency = 0, shadow = true },
 		Seal = { material = "Metal", color = {40,43,46}, reflectance = 0, transparency = 0, shadow = true },
 		Steel = { material = "Metal", color = {190,194,196}, reflectance = 0.15, transparency = 0, shadow = true },
 		Slab = { material = "Slate", color = {92,94,98}, reflectance = 0, transparency = 0, shadow = true },

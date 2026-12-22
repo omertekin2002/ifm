@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Istanbul Finance Center in 3D</title>
+<meta name="description" content="An unofficial 3D model of the Istanbul Finance Center campus. Look around it in your browser.">
+<meta property="og:title" content="Istanbul Finance Center in 3D">
+<meta property="og:description" content="An unofficial 3D model of the campus. Look around it in your browser.">
+<meta property="og:image" content="https://omertekin2002.github.io/ifm/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#a9c4da">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D model of the Istanbul Finance Center. Drag to turn, scroll or pinch to zoom, arrow keys to move."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header>
+  <h1>Istanbul Finance Center</h1>
+  <p>Unofficial 3D model</p>
+</header>
+<div id="tools">
+  <button id="toggle-labels" type="button" aria-pressed="true">Names</button>
+  <button id="open-about" type="button">About</button>
+</div>
+<nav id="places" aria-label="Places"></nav>
+<div id="loading" role="status"><span id="loading-text">Loading the towers</span><progress id="bar" max="1" value="0"></progress></div>
+<div id="notice" role="alert" hidden><p id="notice-text"></p><button id="reload" type="button">Reload</button><button id="dismiss" type="button">Close</button></div>
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title" tabindex="-1" autofocus>About this model</h2>
+  <p>The Istanbul Finance Center campus as built, modelled from photos, maps and plans. It's a personal project with no connection to the campus, its owners or the banks. Many dimensions are estimates.</p>
+  <h3>Moving around</h3>
+  <dl>
+    <dt>Turn</dt><dd>Drag, or one finger</dd>
+    <dt>Move</dt><dd>Right-drag or Shift-drag, two fingers, or arrow keys</dd>
+    <dt>Zoom</dt><dd>Scroll or pinch</dd>
+    <dt>Focus</dt><dd>Double-click or double-tap a spot</dd>
+  </dl>
+  <h3>Map data</h3>
+  <ul>
+    <li>Roads and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL</li>
+    <li>Ordinary houses: <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft Global ML Building Footprints</a>, ODbL</li>
+    <li>Tree heights: Meta and World Resources Institute, Global Canopy Height Maps, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted</li>
+<li>Terrain: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</li>
+  </ul>
+  <p><a href="https://github.com/omertekin2002/ifm">Source code on GitHub</a> · <a href="./licenses.txt">Software and font licences</a></p>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+<noscript><p class="fail">This page needs JavaScript to show the model.</p></noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

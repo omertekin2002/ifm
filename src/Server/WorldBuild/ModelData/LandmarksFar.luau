@@ -2,11 +2,11 @@
 return {
 	materials = {
 		Ivory = { material = "Concrete", color = {232,231,225}, reflectance = 0, transparency = 0, shadow = true },
-		Sand = { material = "Limestone", color = {201,187,164}, reflectance = 0, transparency = 0, shadow = true },
+		Sand = { material = "Concrete", color = {201,187,164}, reflectance = 0, transparency = 0, shadow = true },
 		Pearl = { material = "Metal", color = {195,195,190}, reflectance = 0, transparency = 0, shadow = true },
 		Lead = { material = "Metal", color = {129,141,153}, reflectance = 0.08, transparency = 0, shadow = true },
-		Glass = { material = "Glass", color = {89,123,147}, reflectance = 0.19, transparency = 0, shadow = true },
-		Smoke = { material = "Glass", color = {54,72,82}, reflectance = 0.13, transparency = 0, shadow = true },
+		Glass = { material = "Glass", color = {89,123,147}, reflectance = 0, transparency = 0, shadow = true },
+		Smoke = { material = "Glass", color = {54,72,82}, reflectance = 0, transparency = 0, shadow = true },
 		Graphite = { material = "Metal", color = {60,65,73}, reflectance = 0, transparency = 0, shadow = true },
 		Gold = { material = "Metal", color = {220,168,52}, reflectance = 0.12, transparency = 0, shadow = true },
 		Red = { material = "CeramicTiles", color = {180,80,57}, reflectance = 0, transparency = 0, shadow = true },
@@ -15,7 +15,7 @@ return {
 		Walnut = { material = "Wood", color = {98,65,54}, reflectance = 0, transparency = 0, shadow = true },
 		Verge = { material = "Grass", color = {125,138,90}, reflectance = 0, transparency = 0, shadow = true },
 		Ochre = { material = "SmoothPlastic", color = {213,162,93}, reflectance = 0, transparency = 0, shadow = true },
-		Sky = { material = "Glass", color = {131,151,165}, reflectance = 0.2, transparency = 0, shadow = true },
+		Sky = { material = "Glass", color = {131,151,165}, reflectance = 0, transparency = 0, shadow = true },
 		Slate = { material = "Metal", color = {118,136,154}, reflectance = 0, transparency = 0, shadow = true },
 		Taupe = { material = "Concrete", color = {163,144,126}, reflectance = 0, transparency = 0, shadow = true },
 		Haze = { material = "SmoothPlastic", color = {160,167,172}, reflectance = 0, transparency = 0, shadow = true },

@@ -19,55 +19,6 @@ local function ghost(p: BasePart)
 	p.Anchored = true
 end
 
--- Colours matched against Street View inside Roblox, where light and reflections differ from the export renderer.
--- Large façade glass uses SmoothPlastic: Glass mirrors the sun as white streaks on round and folded towers. Thin mullions
--- stay close to the colour of their glass, or they break up into dark dashes at a distance.
-local TINT: { [string]: { [string]: { any } } } = {
-	CBRT = { Stone = { 216, 210, 196 }, Inlay = { 138, 124, 110 }, Glass = { 112, 152, 162 }, CrownGlass = { 84, 142, 122 }, Metal = { 104, 144, 130 }, Rib = { 160, 178, 162 } },
-	HalkA = { Gate = { 84, 116, 160 }, Office = { 92, 120, 156 }, Link = { 78, 106, 128 }, Dark = { 72, 88, 106 }, Pylon = { 78, 81, 84 } },
-	HalkB = { Gate = { 84, 116, 160 }, Office = { 92, 120, 156 }, Link = { 78, 106, 128 }, Dark = { 72, 88, 106 }, Pylon = { 78, 81, 84 } },
-	VakifA = { Glass = { 84, 110, 126 }, Smoke = { 74, 98, 112 }, Hall = { 112, 134, 148 }, Mullion = { 66, 86, 98 } },
-	VakifB = { Glass = { 84, 110, 126 }, Smoke = { 74, 98, 112 }, Hall = { 112, 134, 148 }, Mullion = { 66, 86, 98 } },
-	ZiraatA = { Dark = { 84, 92, 98 }, Louvre = { 112, 121, 128 }, Glass = { 134, 149, 163 }, Edge = { 84, 91, 96 }, Spandrel = { 112, 124, 134 }, Blade = { 132, 139, 145 } },
-	ZiraatB = { Dark = { 84, 92, 98 }, Louvre = { 112, 121, 128 }, Glass = { 134, 149, 163 }, Edge = { 84, 91, 96 }, Spandrel = { 112, 124, 134 }, Blade = { 132, 139, 145 } },
-	BlocksDEF = { Teal = { 98, 128, 136 }, Shadow = { 78, 104, 112 }, Link = { 96, 128, 144 }, Frame = { 54, 68, 74 } },
-	BlocksMN = { Green = { 108, 146, 164 }, Glass = { 104, 140, 160 }, Slit = { 104, 122, 132 }, Trim = { 98, 108, 112 } },
-	BlocksIJ = { Waist = { 122, 152, 162 }, Glass = { 104, 124, 138 }, Dark = { 78, 82, 84 } },
-	BlocksKL = { Joint = { 86, 94, 98 } },
-	BlocksBC = { Joint = { 88, 95, 99 } },
-	-- mesh grass draws darker than terrain grass of the same colour
-	Roads = { Grass = { 138, 172, 82 } },
-	RoadFurniture = { HexA = { 186, 180, 162 }, HexB = { 172, 166, 148 }, HexC = { 196, 188, 168 } },
-	GroundWest = { White = { 214, 213, 207 } },
-	GroundSW1 = { White = { 214, 213, 207 } },
-	GroundSW2 = { White = { 214, 213, 207 } },
-}
-
-local function grade(mat: any, model: string, key: string): (Color3, Enum.Material, number)
-	local rgb = TINT[model] and TINT[model][key]
-	local c = if rgb then Color3.fromRGB(rgb[1], rgb[2], rgb[3]) else Color3.fromRGB(mat.color[1], mat.color[2], mat.color[3])
-	if mat.material == "Glass" and mat.transparency < 0.3 then
-		return c, if rgb then Enum.Material.SmoothPlastic else Enum.Material.Glass, 0
-	elseif mat.material == "Metal" and (key == "Louvre" or rgb) then
-		return c, Enum.Material.SmoothPlastic, 0
-	elseif mat.material == "LeafyGrass" then
-		-- LeafyGrass renders as brown rock on meshes
-		return Color3.new(math.min(c.R * 1.2, 1), math.min(c.G * 1.25, 1), math.min(c.B * 1.15, 1)), Enum.Material.Grass, 0
-	elseif mat.material == "Limestone" and string.sub(key, 1, 3) ~= "Hex" then
-		-- Limestone is blotchy on large pale faces; only the rough hexagon wall keeps it
-		return c, Enum.Material.Concrete, mat.reflectance
-	elseif mat.material == "Cobblestone" then
-		-- Cobblestone draws metre-wide boulders; the drives are laid with small blocks, which Pavement shows
-		return Color3.new(math.min(c.R * 1.25, 1), math.min(c.G * 1.25, 1), math.min(c.B * 1.25, 1)), Enum.Material.Pavement, 0
-	elseif mat.material == "Pavement" then
-		-- the Pavement texture is dark herringbone; the real slabs are plain light grey and the joints are modelled
-		return c, Enum.Material.Concrete, mat.reflectance
-	elseif mat.material == "Asphalt" then
-		return Color3.new(math.min(c.R * 1.22, 1), math.min(c.G * 1.21, 1), math.min(c.B * 1.18, 1)), Enum.Material.Asphalt, 0
-	end
-	return c, (Enum.Material :: any)[mat.material], mat.reflectance
-end
-
 -- The far city keeps its shapes but casts no shadows: that is a third of the drawing work.
 local FAR = { CityWest = true, CityEast = true, LandmarksFar = true, CityTrees = true }
 
@@ -81,7 +32,9 @@ local function meshPart(o: any, mat: any, model: string): MeshPart
 	p.Size = (hi - lo) * M
 	-- Roblox stores GLB meshes turned 180 degrees about Y (glTF +X/+Z become -X/-Z)
 	p.CFrame = CFrame.new((lo + hi) / 2 * M) * CFrame.Angles(0, math.pi, 0)
-	p.Color, p.Material, p.Reflectance = grade(mat, model, o.key)
+	p.Color = Color3.fromRGB(mat.color[1], mat.color[2], mat.color[3])
+	p.Material = (Enum.Material :: any)[mat.material]
+	p.Reflectance = mat.reflectance
 	p.Transparency = mat.transparency
 	p.CastShadow = mat.shadow and mat.transparency < 0.3 and not FAR[model]
 	p.Anchored = true
