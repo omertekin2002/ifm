@@ -56,5 +56,7 @@ export async function makeTrees(root, info, materials, small) {
       for (const i of [k.wood, k.leaves, k.far, k.farwood]) i.instanceMatrix.needsUpdate = true;
     }
   }
-  return { group, update };
+  // the second pass of a street-level picture only needs what stands close by
+  const closeOnly = (yes) => { for (const k of kinds) k.far.visible = k.farwood.visible = !yes; };
+  return { group, update, closeOnly };
 }

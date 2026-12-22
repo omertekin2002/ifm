@@ -68,6 +68,26 @@ def kind(mat, material, model):
     return "metal" if material == "Metal" else "matte"
 
 
+# Loose plants can be walked through; everything else that is drawn is solid (web/src/body.js)
+SOFT = {"Leaf", "LeafDark", "Sage", "Straw", "Gold", "GoldTip", "Silver", "Bloom", "Rust", "Rust2", "RustTip", "Tuft", "Rosemary", "Rosemary2", "RedBed", "RedBed2", "Scrub", "Scrub2", "Stalk", "Conifer", "Pine", "Shrub"}
+
+
+def arms(P, I):
+    """Barrier arms at the gates (short red, white or yellow pieces hanging at waist height) let people pass."""
+    _, v = np.unique(np.round(P * 50).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(-1)[I]; root = np.arange(v.max() + 1)
+    while True:
+        r2 = root.copy(); low = root[v].min(1)
+        for q in range(3): np.minimum.at(r2, v[:, q], low)
+        r2 = r2[r2]
+        if (r2 == root).all(): break
+        root = r2
+    g = root[v[:, 0]]; T = P[I]; lo, hi = np.full((len(root), 3), 1e9), np.full((len(root), 3), -1e9)
+    np.minimum.at(lo, g, T.min(1)); np.maximum.at(hi, g, T.max(1)); s = hi - lo
+    bar = (s[:, 1] < .3) & (s[:, [0, 2]].max(1) < 2.5) & (s[:, [0, 2]].min(1) < .35)
+    r, c = np.clip(((lo[:, 2] + 380) * 2).astype(int), 0, F.shape[0] - 1), np.clip(((lo[:, 0] + 620) * 2).astype(int), 0, F.shape[1] - 1); above = lo[:, 1] - F[r, c]
+    return (bar & (above > .55) & (above < 1.5))[g]
+
+
 shutil.rmtree(RAW, ignore_errors=True); os.makedirs(RAW); signs, trees, boxes, total, count = [], defaultdict(list), {}, 0, 0
 TOPS = np.full((400, 500), -99, np.float32)                          # highest surface in every 4 m cell: names hide behind it
 
@@ -82,6 +102,9 @@ def tops(T):
 
 hash_ = lambda a, b: (lambda v: v - math.floor(v))(math.sin(a * 12.9898 + b * 78.233) * 43758.5453)      # as in Trees.luau, so that every tree is the same one
 KINDS = dict(Magnolia=["MagnoliaA", "MagnoliaB", "MagnoliaC"], Slim=["MagnoliaSlim"], Clipped=["ClippedA", "ClippedB"], Olive=["OliveA", "OliveB"], Cloud=["CloudA", "CloudB"], BareRed=["BareRed"], BareTall=["BareTall"])
+# visible walking surface of the campus, 0.5 m cells
+tmp = RAW + "floor"; os.makedirs(tmp); import subprocess; subprocess.run([sys.executable, "-I", ROOT + "/tools/campus/floor_surface.py", tmp], check=True, stdout=subprocess.DEVNULL)
+F = np.load(tmp + "/floor.npy"); shutil.rmtree(tmp)
 for pack, models in PACKS.items():
     out = []
     for n in models:
@@ -90,14 +113,18 @@ for pack, models in PACKS.items():
             c = P[I].mean(1); I = I[(np.abs(c[:, 0]) < 998) & (np.abs(c[:, 2]) < 798)] if pack in ("roads", "city") else I          # nothing beyond the edge of the ground
             if not len(I): continue
             m = j["materials"][key]; rgb, material, _ = look(n, key, m); f = WEB_MATERIAL.get(m["material"]); rgb = WEB.get((n, key)) or (tuple(v * f for v in m["color"]) if f else rgb); C = np.empty((len(P), 4)); C[:, :3] = linear(np.array(rgb) / 255); C[:, 3] = 1 - m["transparency"]
-            G[kind(m, material, n)].append((P, N, C, I)); lo, hi = np.minimum(lo, P.min(0)), np.maximum(hi, P.max(0)); total += len(I)
+            soft = np.full(len(I), key in SOFT or n == "CityTrees")
+            if key in ("Red", "White", "Yellow", "Orange"): soft |= arms(P, I)
+            for loose in (False, True):
+                if (soft == loose).any(): G[kind(m, material, n) + ("|soft" if loose else "")].append((P, N, C, I[soft == loose]))
+            lo, hi = np.minimum(lo, P.min(0)), np.maximum(hi, P.max(0)); total += len(I)
             if n not in ("CityTrees", "RoadFurniture"): tops(P[I])
         boxes[n] = [round(float(v), 1) for v in (*lo, *hi)]
         for k, L in G.items():
             o = np.cumsum([0] + [len(q[0]) for q in L]); P, N, C = (np.concatenate([q[i] for q in L]) for i in range(3)); I = np.concatenate([q[3].astype(np.int64) + b for q, b in zip(L, o)])
             c = P[I].mean(1); size = np.ptp(P, axis=0); cx = np.floor((c[:, 0] - P[:, 0].min()) / CELL) if size[0] > CELL * 1.3 else np.zeros(len(I)); cz = np.floor((c[:, 2] - P[:, 2].min()) / CELL) if size[2] > CELL * 1.3 else np.zeros(len(I))
             for u in np.unique(cx * 100 + cz):
-                T = I[cx * 100 + cz == u]; v, T = np.unique(T, return_inverse=True); out.append((f"{n}|{k}|{int(u)}", dict(POSITION=P[v], NORMAL=N[v], COLOR_0=C[v]), T.reshape(-1, 3))); count += 1
+                T = I[cx * 100 + cz == u]; v, T = np.unique(T, return_inverse=True); out.append((f"{n}|{k}" + f"|{int(u)}", dict(POSITION=P[v], NORMAL=N[v], COLOR_0=C[v]), T.reshape(-1, 3))); count += 1
         for s in j.get("signs", []):
             if s["text"].strip(): signs.append(dict(text=s["text"], pos=s["pos"], n=s["normal"], w=round(s["w"], 3), h=round(s["h"], 3), color=s["color"], glow=bool(s.get("glow"))))
         for t, x, y, z, s in j.get("trees", []):
@@ -130,9 +157,43 @@ for a in {v["atlas"] for v in look_.values()}:
 
 # ---- terrain, continued beyond the mapped area by plain land that fades into the haze
 R = json.load(open(CACHE + "terrain-built.json")); H = np.array(R["h"], np.float32); g, x0, z0 = R["grid"], R["x0"], R["z0"]; nz, nx = H.shape; zz, xx = np.mgrid[0:nz, 0:nx]
+import re
+tiles = [t.split(",") for f in sorted(os.listdir(ROOT + "/src/Server/WorldBuild/FloorData")) for t in re.search(r'return "(.*)"', open(ROOT + "/src/Server/WorldBuild/FloorData/" + f).read(), re.S)[1].split()]
+F_ = np.array(tiles, float) / (100, 100, 100, 100, 100, 1000, 1000)                       # x, y, z, width, depth, slopes
+ri, ci = np.clip(((z0 + zz * g + 380) * 2).astype(int), 0, F.shape[0] - 1), np.clip(((x0 + xx * g + 620) * 2).astype(int), 0, F.shape[1] - 1); covered = (F[ri, ci] > H + .2) & (np.abs(z0 + zz * g) < 379) & (np.abs(x0 + xx * g) < 619)
+# ramps under a deck: the ground there must not fill them
+H = H.copy(); low = 0
+for x, y, z, w, d, sx, sz in F_:
+    u, q = (x - x0) / g, (z - z0) / g; i, k = int(u), int(q)
+    if not (0 <= i < nx - 1 and 0 <= k < nz - 1): continue
+    f, e = u - i, q - k; h = (H[k, i] * (1 - f) + H[k, i + 1] * f) * (1 - e) + (H[k + 1, i] * (1 - f) + H[k + 1, i + 1] * f) * e
+    if h > y + .12 and covered[k:k + 2, i:i + 2].any(): S_ = H[k:k + 2, i:i + 2]; S_[covered[k:k + 2, i:i + 2]] = np.minimum(S_, y - .8)[covered[k:k + 2, i:i + 2]]; low += 1
+print("ground lowered under", low, "ramp tiles")
 P = np.stack([x0 + xx * g, H, z0 + zz * g], -1).reshape(-1, 3); dx, dz = np.gradient(H, g, axis=1), np.gradient(H, g, axis=0); N = np.stack([-dx, np.ones_like(H), -dz], -1).reshape(-1, 3); N /= np.linalg.norm(N, axis=1)[:, None]
 a = (zz[:-1, :-1] * nx + xx[:-1, :-1]).ravel(); I = np.concatenate([np.c_[a, a + nx, a + 1], np.c_[a + 1, a + nx, a + nx + 1]]); UV = np.c_[(xx / (nx - 1)).ravel(), (zz / (nz - 1)).ravel()]
+# ---- the space under the plaza, reached down the garage ramps: a concrete ceiling (floors are only drawn from above) and a grey floor
+def garage():
+    """Rectangles just below every paved surface that stands well clear of the ground, facing down."""
+    h, w = F.shape; X_, Z_ = -620 + (np.arange(w) + .5) * .5, -380 + (np.arange(h) + .5) * .5; u, q = (X_ - x0) / g, (Z_ - z0) / g; i, k = u.astype(int), q.astype(int); f, e = (u - i)[None], (q - k)[:, None]
+    land = (H[k][:, i] * (1 - f) + H[k][:, i + 1] * f) * (1 - e) + (H[k + 1][:, i] * (1 - f) + H[k + 1][:, i + 1] * f) * e
+    top = F[:h // 2 * 2, :w // 2 * 2].reshape(h // 2, 2, w // 2, 2); low = land[:h // 2 * 2, :w // 2 * 2].reshape(h // 2, 2, w // 2, 2).max((1, 3)); lo, hi = top.min((1, 3)), top.max((1, 3))
+    on = (lo > -90) & (lo - low > 4.2) & (hi - lo < .6); y = np.where(on, np.floor((lo - .55) * 4) / 4, np.nan); done = ~on; R = []
+    for r in range(on.shape[0]):                                       # 1 m cells, merged into rectangles of one height
+        c = 0
+        while c < on.shape[1]:
+            if done[r, c]: c += 1; continue
+            v = y[r, c]; c1 = c
+            while c1 + 1 < on.shape[1] and not done[r, c1 + 1] and y[r, c1 + 1] == v: c1 += 1
+            r1 = r
+            while r1 + 1 < on.shape[0] and (~done[r1 + 1, c:c1 + 1]).all() and (y[r1 + 1, c:c1 + 1] == v).all(): r1 += 1
+            done[r:r1 + 1, c:c1 + 1] = True; R.append((-620 + c, -380 + r, -619 + c1, -379 + r1, v)); c = c1 + 1
+    P = np.array([p for a, b, c, d, v in R for p in ((a, v, b), (c, v, b), (c, v, d), (a, v, d))]); n = np.arange(len(R))[:, None] * 4; print("garage ceiling:", len(R), "rectangles,", int(on.sum()), "m2")
+    return (P, np.concatenate([n + (0, 1, 2), n + (0, 2, 3)])), on
+
+
+(CP, CI), under = garage()
 cover = json.load(open(CACHE + "wide/cover.json")); col = dict(G=(104, 134, 58), S=(136, 119, 94), P=(158, 156, 150)); im = np.array([[col[c] for c in r] for r in cover], np.uint8)
+r_, c_ = np.nonzero(under); im[(c_ * 0 + (r_ - 380 - z0) // (g * (nz - 1) / im.shape[0])).astype(int), ((c_ - 620 - x0) // (g * (nx - 1) / im.shape[1])).astype(int)] = (118, 116, 112)
 big = np.array(Image.fromarray(im).resize((im.shape[1] * 4, im.shape[0] * 4), Image.BICUBIC)); Image.fromarray(big).save(RAW + "cover.png")
 rim = [(0, i) for i in range(nx)] + [(k, nx - 1) for k in range(1, nz)] + [(nz - 1, i) for i in range(nx - 2, -1, -1)] + [(k, 0) for k in range(nz - 2, 0, -1)]; K = len(rim); r_, c_ = np.array(rim).T
 e = P[r_ * nx + c_]; edge = im[np.minimum(r_ * im.shape[0] // nz, im.shape[0] - 1), np.minimum(c_ * im.shape[1] // nx, im.shape[1] - 1)].astype(np.float32); LAND = np.array((112, 126, 82), np.float32)
@@ -144,10 +205,10 @@ V, CV = np.concatenate(V), np.concatenate(CV); a = np.arange(K); b = (a + 1) % K
 n = np.cross(V[I2[:, 1]] - V[I2[:, 0]], V[I2[:, 2]] - V[I2[:, 0]]); I2[n[:, 1] < 0] = I2[n[:, 1] < 0][:, ::-1]; n[n[:, 1] < 0] *= -1; NV = np.zeros_like(V)
 for q in range(3): np.add.at(NV, I2[:, q], n)
 NV /= np.linalg.norm(NV, axis=1)[:, None]
-write(RAW + "terrain.glb", [("Terrain|terrain|0", dict(POSITION=P, NORMAL=N, TEXCOORD_0=UV), I), ("Terrain|land|0", dict(POSITION=V, NORMAL=NV, COLOR_0=np.c_[linear(CV / 255), np.ones(len(V))]), I2)])
+write(RAW + "terrain.glb", [("Terrain|terrain|0", dict(POSITION=P, NORMAL=N, TEXCOORD_0=UV), I), ("Terrain|land|0", dict(POSITION=V, NORMAL=NV, COLOR_0=np.c_[linear(CV / 255), np.ones(len(V))]), I2),
+    ("Terrain|matte|garage", dict(POSITION=CP, NORMAL=np.tile((0., -1, 0), (len(CP), 1)), COLOR_0=np.tile((*linear(np.array((168, 166, 160)) / 255), 1), (len(CP), 1))), CI)])
 # ---- ground level every 4 m, so that the camera never dives under the floor
-tmp = RAW + "floor"; os.makedirs(tmp); import subprocess; subprocess.run([sys.executable, "-I", ROOT + "/tools/campus/floor_surface.py", tmp], check=True, stdout=subprocess.DEVNULL)
-F = np.load(tmp + "/floor.npy"); shutil.rmtree(tmp); F = F[:F.shape[0] // 8 * 8, :F.shape[1] // 8 * 8].reshape(F.shape[0] // 8, 8, -1, 8).max((1, 3)); G4 = np.zeros((400, 500), np.float32)
+F = F[:F.shape[0] // 8 * 8, :F.shape[1] // 8 * 8].reshape(F.shape[0] // 8, 8, -1, 8).max((1, 3)); G4 = np.zeros((400, 500), np.float32)
 for r in range(400):
     for c in range(500):
         x, z = -1000 + c * 4 + 2, -800 + r * 4 + 2; h = H[min(nz - 1, round((z - z0) / g)), min(nx - 1, round((x - x0) / g))]; i, k = int((z + 380) // 4), int((x + 620) // 4); f = F[i, k] if 0 <= i < F.shape[0] and 0 <= k < F.shape[1] else -99; G4[r, c] = max(h, f)

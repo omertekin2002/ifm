@@ -7,6 +7,8 @@ import { PLACES, NAMES } from './places.js';
 import { makeMaterials, makeSky } from './look.js';
 import { makeSigns } from './signs.js';
 import { makeTrees } from './trees.js';
+import { World, Solid, LIMIT, EYE } from './body.js';
+import { makeWalk, tapped } from './walk.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -36,7 +38,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 } catch (e) {
-  $('toggle-labels').hidden = true;
+  $('toggle-labels').hidden = $('walk').hidden = true;
   notice('This browser can’t show 3D graphics. Try another browser, or turn on hardware acceleration in its settings.', false);
   throw e;
 }
@@ -54,6 +56,8 @@ const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
 const controls = new OrbitControls(camera, canvas);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: 3, maxDistance: 1500, zoomSpeed: 1.2, keyPanSpeed: 24 });
 controls.listenToKeyEvents(canvas);
+renderer.info.autoReset = false;                          // a picture may take two passes, see draw()
+const FAR = 6000;
 const SUN = new THREE.Vector3(0, 0.62, 0.78).normalize();   // from the south-west, as in the Roblox world
 const sun = new THREE.DirectionalLight(0xfff3e0, 2.6);
 sun.position.copy(SUN).multiplyScalar(900).add(new THREE.Vector3(20, 0, 0));
@@ -107,7 +111,8 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.fov = w < h ? 64 : 50;                           // tall screens need a wider view to fit the towers
+  fov = mode === 'orbit' ? (w < h ? 64 : 50) : w < h ? 76 : 66;      // tall screens need a wider view to fit the towers, and so do walkers
+  if (!flight || calm.matches) camera.fov = fov;
   camera.updateProjectionMatrix();
   for (const n of names) n.w = 0;
   wake();
@@ -117,18 +122,22 @@ function resize() {
 const names = [], boxes = [];
 const drawn = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion() };
 let sharp = false, quiet = 0, before = 0, average = 25, frames = 0, trees = null, info = null, flight = null, ready = false, lost = false;
+let mode = 'orbit', walk = null, clock = 0, fov = 50;               // orbit, arriving (on the way to a spot), walk
 const fingers = new Map();
 const ratio = (r) => { if (Math.abs(renderer.getPixelRatio() - r) > 0.01) renderer.setPixelRatio(r); };
 // how far the picture has shifted on screen since it was last drawn, in pixels
 function shifted() {
   const scale = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  const near = Math.max(4, Math.min(controls.getDistance(), camera.position.y - ground(camera.position.x, camera.position.z) + 20));
+  const near = mode === 'walk' ? 2 : Math.max(4, Math.min(controls.getDistance(), camera.position.y - ground(camera.position.x, camera.position.z) + 20));
   return (drawn.q.angleTo(camera.quaternion) + drawn.p.distanceTo(camera.position) / near) * scale;
 }
 function frame(now) {
   requestAnimationFrame(frame);
   if (lost) return;
-  if (flight) fly(now); else steer();
+  const dt = Math.min(0.1, Math.max(0, (now - clock) / 1000));
+  clock = now;
+  if (Math.abs(camera.fov - fov) > 0.02) { camera.fov += (fov - camera.fov) * (Math.abs(camera.fov - fov) < 0.1 ? 1 : 1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); wake(); }
+  if (flight) fly(now); else if (mode === 'walk') walk.update(dt); else if (mode === 'orbit') steer();
   const shift = shifted();
   if (shift > (sharp ? 1 : 0.35)) {
     // moving
@@ -143,9 +152,9 @@ function frame(now) {
     ratio(moving);
     sharp = false;
     draw();
-  } else if (redraw || (!sharp && ++quiet > 3)) {
+  } else if (redraw || (!sharp && ++quiet > (mode === 'walk' ? 14 : 3))) {
     // still: once more in full resolution, and no more creeping
-    if (!sharp && !flight && !fingers.size) { controls.enableDamping = false; controls.update(); controls.enableDamping = true; }
+    if (!sharp && mode === 'orbit' && !flight && !fingers.size) { controls.enableDamping = false; controls.update(); controls.enableDamping = true; }
     ratio(SHARP);
     sharp = true;
     draw();
@@ -162,6 +171,9 @@ function steer() {
   const floor = ground(p.x, p.z) + 1.6;
   if (p.y < floor - 0.02) { p.y = floor; camera.lookAt(t); }
 }
+const SPLIT = 14, sky = scene.getObjectByName('sky');
+function range(near, far) { if (camera.near === near && camera.far === far) return; Object.assign(camera, { near, far }); camera.updateProjectionMatrix(); }
+function pass(near, far) { range(near, far); renderer.render(scene, camera); }
 function draw() {
   redraw = false;
   const p = camera.position;
@@ -170,9 +182,23 @@ function draw() {
   // the closer the near plane, the worse thin façade layers can be told apart far away: push it out as far as nothing gets cut
   let near = Math.max(0.3, (p.y - ground(p.x, p.z)) * 0.45);
   for (const b of boxes) near = Math.min(near, Math.max(0.3, b.distanceToPoint(p) * 0.6));
-  if (Math.abs(near - camera.near) > camera.near * 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
+  if (mode !== 'orbit') near = Math.min(near, walk.on ? 0.1 : near);
   trees?.update(p);
-  renderer.render(scene, camera);
+  renderer.info.reset();
+  if (near < 1.5) {
+    // down in the street: first everything beyond SPLIT, then what is closer on top. One pass would need so wide a depth range
+    // that windows and walls far away flicker
+    pass(SPLIT * 0.98, FAR);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    sky.visible = false;
+    trees?.closeOnly(true);
+    pass(near, SPLIT);
+    trees?.closeOnly(false);
+    sky.visible = true;
+    renderer.autoClear = true;
+    range(near, FAR);
+  } else pass(near, FAR);
   placeNames();
 }
 
@@ -215,9 +241,9 @@ $('toggle-labels').onclick = (e) => {
 // ---- flying to places: straight if the way is free, otherwise up, across and down
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const ramp = (t, a, b) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
-function go(eye, target) {
-  if (calm.matches) { camera.position.copy(eye); controls.target.copy(target); controls.update(); wake(); return; }
-  const from = camera.position.clone(), far = from.distanceTo(eye), f = { t0: performance.now(), from, eye, a: controls.target.clone(), b: target };
+function go(eye, target, done) {
+  if (calm.matches) { camera.position.copy(eye); controls.target.copy(target); if (mode === 'orbit') controls.update(); done?.(); wake(); return; }
+  const from = camera.position.clone(), far = from.distanceTo(eye), f = { t0: performance.now(), from, eye, a: controls.target.clone(), b: target, done };
   if (clear(from, eye, null, 6)) f.ms = Math.min(2400, 700 + far * 1.6);
   else {
     let top = Math.max(from.y, eye.y);
@@ -236,11 +262,12 @@ function fly(now) {
     controls.target.lerpVectors(f.a, f.b, ramp(t, 0.1, 0.8));
   }
   camera.lookAt(controls.target);
-  if (t === 1) flight = null;
+  if (t === 1) { flight = null; f.done?.(); }
 }
 function mark(id) { for (const b of $('places').children) b.setAttribute('aria-current', String(b.dataset.id === id)); }
 function show(id, jump) {
   const p = PLACES.find((q) => q.id === id) ?? PLACES[0];
+  if (mode !== 'orbit') { visit(p); return; }
   const eye = new THREE.Vector3(...p.eye), target = new THREE.Vector3(...p.target);
   if (innerWidth < innerHeight && p.back) eye.sub(target).multiplyScalar(p.back).add(target);
   flight = null;
@@ -256,6 +283,49 @@ for (const p of PLACES) {
 }
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 
+// ---- walking and flying
+function setMode(m) { mode = m; controls.enabled = m === 'orbit'; $('walk').textContent = m === 'orbit' ? 'Walk' : 'Overview'; resize(); }
+// Goes to a spot and hands over there
+function arrive(x, y, z, look, flying) {
+  const h = flying ? Math.min(y, LIMIT.y) : walk.body.world.drop(x, z, y + 3), eye = new THREE.Vector3(x, h + EYE, z);
+  if (walk.on) walk.ahead(controls.target);               // or the view would snap to where the last flight looked
+  mode = 'arriving';
+  go(eye, look, () => { walk.start(x, h, z, look, flying); setMode('walk'); });
+  if (flight) setMode('arriving');
+}
+function visit(p) {
+  if (p.walk) arrive(...p.walk, new THREE.Vector3(...(p.look ?? p.target)), false); else arrive(...p.eye, new THREE.Vector3(...p.target), true);
+  mark(p.id);
+}
+function enter(byTouch) {
+  const p = camera.position, h = walk.body.world.drop(p.x, p.z, p.y), t = controls.target;
+  walk.prepare(byTouch);
+  flight = null;
+  if (Math.abs(p.x) < LIMIT.x && Math.abs(p.z) < LIMIT.z && p.y - h < 4 && walk.body.free(p.x, h, p.z)) { arrive(p.x, h, p.z, t.clone(), false); mark(null); return; }
+  const on = PLACES.find((q) => q.walk && q.id === $('places').querySelector('[aria-current=true]')?.dataset.id);
+  visit(on ?? PLACES.filter((q) => q.walk).sort((a, b) => Math.hypot(a.walk[0] - t.x, a.walk[2] - t.z) - Math.hypot(b.walk[0] - t.x, b.walk[2] - t.z))[0]);
+}
+function leave() {
+  const p = camera.position, d = walk.on ? walk.heading() : { x: 0, z: -1 };
+  if (walk.on) walk.ahead(controls.target);
+  walk.stop();
+  mark(null);
+  mode = 'orbit';
+  // step back and up, to the side if a building is in the way
+  const target = new THREE.Vector3(clamp(p.x, -900, 900), clamp(p.y, -30, 300), clamp(p.z, -700, 700)), eye = new THREE.Vector3(), high = Math.max(target.y, roof(target.x, target.z)) + 4;
+  const sees = target.clone().setY(high), back = Math.atan2(-d.z, -d.x);
+  search: for (const [out, up] of [[95, 55], [70, 75], [55, 120], [40, 190]]) for (const turn of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6]) {
+    eye.set(target.x + Math.cos(back + turn) * out, target.y + up, target.z + Math.sin(back + turn) * out);
+    if (roof(eye.x, eye.z) + 25 < eye.y && clear(eye, sees, null, 3)) break search;
+  }
+  flight = null;
+  go(eye, target);
+  setMode('orbit');
+  canvas.focus({ preventScroll: true });
+}
+tapped($('walk'), (e) => { if ($('walk').disabled) return; if (mode === 'orbit') enter(e.pointerType === 'touch'); else leave(); });
+$('leave').onclick = leave;
+
 // ---- wheel and pinch: aim at what is under the pointer, so that zooming slows down in front of it and can always reach it
 const dir = new THREE.Vector3();
 function aim(x, y) {
@@ -268,10 +338,11 @@ function aim(x, y) {
   if (Math.abs(step.x) < 900 && Math.abs(step.z) < 700 && step.y < 400 && step.y > -300) controls.target.copy(step);
 }
 const stop = () => { flight = null; mark(null); };
+const orbiting = (f) => (e) => { if (mode === 'orbit') f(e); };
 let wheeled = -1e9, last = 'mouse', press = null, tap = null;
-canvas.addEventListener('wheel', (e) => { stop(); if (e.timeStamp - wheeled > 180) aim(e.clientX, e.clientY); wheeled = e.timeStamp; }, { passive: true, capture: true });
-canvas.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) stop(); });
-canvas.addEventListener('pointerdown', (e) => {
+canvas.addEventListener('wheel', orbiting((e) => { stop(); if (e.timeStamp - wheeled > 180) aim(e.clientX, e.clientY); wheeled = e.timeStamp; }), { passive: true, capture: true });
+canvas.addEventListener('keydown', orbiting((e) => { if (e.key.startsWith('Arrow')) stop(); }));
+canvas.addEventListener('pointerdown', orbiting((e) => {
   stop();
   canvas.focus({ preventScroll: true });
   last = e.pointerType;
@@ -279,7 +350,7 @@ canvas.addEventListener('pointerdown', (e) => {
   press = fingers.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
   if (fingers.size === 1 && controls.target.y < ground(controls.target.x, controls.target.z)) aim(innerWidth / 2, innerHeight / 2);
   if (fingers.size === 2) { const [a, b] = [...fingers.values()]; aim((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); tap = null; }
-}, { capture: true });
+}), { capture: true });
 addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => fingers.delete(e.pointerId));
 
@@ -295,14 +366,14 @@ function focus(x, y) {
   mark(null);
   go(eye, hit.point);
 }
-canvas.addEventListener('dblclick', (e) => { if (last !== 'touch') focus(e.clientX, e.clientY); });
-canvas.addEventListener('pointerup', (e) => {
+canvas.addEventListener('dblclick', orbiting((e) => { if (last !== 'touch') focus(e.clientX, e.clientY); }));
+canvas.addEventListener('pointerup', orbiting((e) => {
   if (e.pointerType !== 'touch') return;
   const short = press && e.timeStamp - press.t < 260 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 10;
   press = null;
   if (!short) { tap = null; return; }
   if (tap && e.timeStamp - tap.t < 340 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24) { focus(e.clientX, e.clientY); tap = null; } else tap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
-});
+}));
 
 // ---- loading, most important parts first
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -323,14 +394,23 @@ async function part(file) {
     bar();
   }
 }
+// what stops people on foot: the drawn meshes themselves, except loose plants
+const solids = [];
+function solid(m) {
+  const p = m.geometry.attributes.position, a = p.isInterleavedBufferAttribute ? p.data.array : p.array, unit = p.normalized ? 1 / (2 ** (a.BYTES_PER_ELEMENT * 8 - 1) - 1) : 1, e = m.matrix.elements, scale = [e[0] * unit, e[5] * unit, e[10] * unit], offset = [e[12], e[13], e[14]];
+  m.geometry.computeBoundingBox();
+  const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix);
+  return new Solid({ array: a, stride: p.isInterleavedBufferAttribute ? p.data.stride : 3, first: p.offset ?? 0, scale, offset, index: m.geometry.index.array, box: [...b.min, ...b.max] });
+}
 function add(file, root, shadow) {
   for (const m of [...root.children]) {
-    const kind = m.name.split('|')[1];
+    const [, kind, loose] = m.name.split('|');
     m.material = materials[kind];
     m.castShadow = shadow && kind !== 'clear' && kind !== 'glow';
     m.receiveShadow = file !== 'city' && kind !== 'glow';
     m.updateMatrix();
     m.matrixAutoUpdate = false;
+    if (loose !== 'soft' && kind !== 'land') solids.push(solid(m));
     world.add(m);
   }
   renderer.shadowMap.needsUpdate = true;
@@ -360,6 +440,8 @@ async function load() {
     }
     if (file === 'towers') makeSigns(info.signs).then((s) => { scene.add(s); wake(); }, (e) => console.error('signs', e));
   }
+  walk = makeWalk({ canvas, camera, calm, world: new World(solids, info.trees) });
+  $('walk').disabled = false;
   $('loading').classList.add('done');
   ready = true;
   document.documentElement.dataset.ready = 'true';
@@ -390,4 +472,4 @@ load().catch((e) => {
   console.error(e);
   notice('The model didn’t load. Check your connection and reload the page.');
 });
-if (import.meta.env.DEV || location.search.includes('debug')) window.ifm = { camera, controls, renderer, scene, wake, show, ground, roof, THREE, state: () => ({ sharp, moving, flight: !!flight, average }) };
+if (import.meta.env.DEV || location.search.includes('debug')) window.ifm = { camera, controls, renderer, scene, wake, show, ground, roof, THREE, get walk() { return walk; }, state: () => ({ mode, sharp, moving, flight: !!flight, average }) };

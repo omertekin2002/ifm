@@ -18,6 +18,7 @@ export function makeSky(scene, sun) {
       }`,
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 20), material);
+  sky.name = 'sky';
   sky.frustumCulled = false;
   sky.renderOrder = -10;
   scene.add(sky);

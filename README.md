@@ -202,12 +202,18 @@ terrain, and `web/build/pack.mjs` compresses them for the browser.
 | `make web` | Converts, packs and builds the page into `web/dist` |
 | `make web-deploy` | The same, then publishes it by replacing the `gh-pages` branch |
 | `cd web && node build/shoot.mjs OUT_DIR` | Opens the built page in Chromium, photographs every view and measures speed. `--phone` emulates a phone |
-| `cd web && node build/test.mjs` | Checks controls, loading errors and phone gestures in the built page |
+| `cd web && node build/test.mjs` | Checks the overview: controls, loading errors and phone gestures in the built page |
+| `cd web && node build/walk.test.mjs` | Sends a few hundred people walking and flying through the model, without a browser |
+| `cd web && node build/explore.test.mjs` | Checks walking and flying in the built page. `ONLY=desktop`, `phone` or `extra` runs one part |
 
 Run `make web-deploy` after changing a model. It needs the exports and terrain
 files on the laptop, so GitHub can't build the page itself. Set `CHROMIUM` to a
-browser binary if Playwright's own isn't installed. Views and building names
-are in `web/src/places.js`.
+browser binary if Playwright's own isn't installed. Views, starting spots for
+walking and building names are in `web/src/places.js`.
+
+People on foot collide with the drawn triangles themselves (`web/src/body.js`),
+not with the floor tiles and solids made for Roblox. Loose plants and barrier
+arms let them pass: see `SOFT` and `arms` in `web/build/convert.py`.
 
 ## Alternative two-way workflow
 
