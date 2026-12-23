@@ -217,6 +217,34 @@
   },
   "sha1": "a8fd1d0e5da603cb05d71bb2743dd807806d85dd"
  },
+ "Bmw420i": {
+  "asset_id": 93280725363626,
+  "meshes": {
+   "Bmw420i_Cap_1": 117853359338262,
+   "Bmw420i_Chrome_1": 138738386255120,
+   "Bmw420i_DRL_1": 71268209132983,
+   "Bmw420i_Disc_1": 85381611894497,
+   "Bmw420i_Glass_1": 113631767064077,
+   "Bmw420i_Interior_1": 101385743824025,
+   "Bmw420i_LightClear_1": 115324391610610,
+   "Bmw420i_Metal_1": 101178998897736,
+   "Bmw420i_PaintDark_1": 116293286614424,
+   "Bmw420i_Paint_1": 102915207617049,
+   "Bmw420i_TailGlow_1": 98727723590269,
+   "Bmw420i_TailLight_1": 112232750826424,
+   "Bmw420i_Trim_1": 132992259357335
+  },
+  "sha1": "839b062353af11f949a99c2280c34e4433c67cef"
+ },
+ "Bmw420iWheel": {
+  "asset_id": 125300657736601,
+  "meshes": {
+   "Bmw420iWheel_Hub_1": 132812941735853,
+   "Bmw420iWheel_Rim_1": 82940651162034,
+   "Bmw420iWheel_Tire_1": 113748265190400
+  },
+  "sha1": "d619d754217ea7d5b7cafdf6337cabb447e5ecf9"
+ },
  "CBRT": {
   "asset_id": 96032703094348,
   "meshes": {

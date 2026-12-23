@@ -2,7 +2,7 @@
 -- Builds the whole world in Studio (Edit mode): ground, then every exported model of assets/models/.
 --   local wb = game.ServerScriptService.Server.WorldBuild:Clone()
 --   print(require(wb.Campus).build())                                   everything (a few minutes)
---   print(require(wb.Campus).build({ only = { BlockA = true } }))       single models, or Terrain = true
+--   print(require(wb.Campus).build({ only = { BlockA = true } }))       single models, or Terrain, Floor, Vehicles = true
 -- Campus frame v2, metres: X south-east along the spine, Z south-west toward the motorway, Y = 0 at the plaza.
 local wb = script.Parent
 local Kit = require(wb.Kit)
@@ -72,6 +72,10 @@ function Campus.build(opts: { only: { [string]: boolean }? }?)
 	if not only or only.Floor then
 		count.floor = Models.floor(root)
 		count.walls = Models.walls(root)
+	end
+
+	if not only or only.Vehicles then
+		count.vehicles = require(wb.Vehicles).build()
 	end
 
 	local spawn = workspace:FindFirstChildOfClass("SpawnLocation")

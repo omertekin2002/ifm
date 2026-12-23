@@ -184,6 +184,22 @@ through a drawn floor. It runs without Studio.
 
 Repeat steps 2, 4 and 5 after changing a model people can walk up to.
 
+### Moving around and cars
+
+`src/Client` holds running and flying (`Movement`), the car menu (`Menu`), driving (`Driving`,
+`CarSounds`) and all keys (`Controls`). `src/Shared/CarPhysics.luau` moves a car on four springs; the
+driver's computer runs it. `src/Server/Vehicles.server.luau` hands out the cars. Names and handling are
+in `src/Shared/Cars.luau`, and a car appears in the menu once its model is in the game.
+
+Car models come from `assets/vehicles/*.py`, which write a body and one wheel to
+`studio/uploads/vehicles`. Upload them like the other models, read their mesh IDs and run
+`gen_models.py`; `build({ only = { Vehicles = true } })` puts them into `ReplicatedStorage`.
+
+The 420i is changed from [2021 BMW 430i xDrive Coupé](https://sketchfab.com/3d-models/2021-bmw-430i-xdrive-coupe-4-series-3d507e8432494480b31bdc0dcdcf51d5)
+by [Ddiaz Design](https://sketchfab.com/ddiaz-design), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
+repainted, simplified, badges removed. The same licence applies to the changed model, so it can't be used
+commercially.
+
 ### Judging the look
 
 Studio picks its graphics level by itself and can sit at 1 of 21 on the laptop,

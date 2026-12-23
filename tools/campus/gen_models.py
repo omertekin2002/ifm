@@ -38,6 +38,29 @@ def module(j, ids):
     return "\n".join(L + ["\t} :: { any },", "}"]) + "\n"
 
 
+# car paint as seen in the game: Roblox mixes blue sky into every reflection, so cars get their shine from the Metal material instead
+PAINT = {"Bmw420i": (12, 58, 27), "Auris": (122, 112, 106)}
+
+
+def vehicles():
+    """studio/uploads/vehicles/*.json -> VehicleData/*.luau (cars and their wheels, assets/vehicles/*.py)"""
+    out = ROOT + "/src/Server/WorldBuild/VehicleData/"; os.makedirs(out, exist_ok=True)
+    for f in sorted(glob.glob(ROOT + "/studio/uploads/vehicles/*.json")):
+        j = json.load(open(f)); n = j["name"]; m = man.get(n); names = {o["name"] for o in j["objects"]}
+        state = "new" if not m else "changed" if m["sha1"] != sha(f[:-5] + ".glb") else "ids missing" if names - set(m["meshes"]) else "ready"
+        if "--status" in sys.argv or state != "ready": print(f"{n:18}{state}"); continue
+        for k, q in j["materials"].items():
+            q["reflectance"] = min(q["reflectance"], .1 if k == "Chrome" else .02)
+            if k == "Paint": q.update(material="Metal", color=PAINT[n], reflectance=0)
+        text = module(j, m["meshes"]); a, extra = text.rindex("}\n"), ""
+        if "wheels" in j:
+            half = max(o["max"][2] for o in j["objects"] if o["key"] == "Paint"); lists = lambda v: "{ " + ", ".join(vec(p) for p in v) + " }"
+            w = j["wheels"]; mirror = min(half, max(abs(p[2]) for p in w.values()) + j["width"] / 2 + .06)
+            extra = f"\tradius = {num(j['radius'])},\n\thalfWidth = {num(mirror)},\n\twheels = {{ " + ", ".join(f"{k} = {vec(p)}" for k, p in w.items()) + " },\n"
+            extra += "".join(f"\t{k} = {lists(j[k])},\n" for k in ("seats", "headlights", "taillights"))
+        open(out + n + ".luau", "w").write(text[:a] + extra + text[a:])
+
+
 def main():
     os.makedirs(OUT, exist_ok=True); keep = set()
     for f in sorted(glob.glob(SRC + "*.json")):
@@ -51,3 +74,4 @@ def main():
 
 
 main()
+vehicles()

@@ -15,6 +15,7 @@ for l in open(log,errors='ignore'):
         if g['asset_id']!=int(m[2]): g=got[m[1]]={'asset_id':int(m[2]),'meshes':{}}      # newest upload only
         for q in m[3].split('|'): n,i,x,y,z=q.split('='); g['meshes'][n]=(int(i),float(x),float(y),float(z))
 for n,g in sorted(got.items()):
+    D=R+'studio/uploads/'+('models/' if os.path.exists(R+'studio/uploads/models/'+n+'.json') else 'vehicles/')
     j=json.load(open(D+n+'.json')); want={o['name']:[max(b-a,.001) for a,b in zip(o['min'],o['max'])] for o in j['objects']}
     miss=set(want)-set(g['meshes']); off=[k for k,w in want.items() if k in g['meshes'] and max(abs(a-b) for a,b in zip(w,g['meshes'][k][1:]))>.02]
     if miss or off: print(n,'missing',sorted(miss)[:4],'size off',off[:4]); continue
