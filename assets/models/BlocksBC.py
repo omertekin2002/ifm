@@ -280,7 +280,15 @@ def grille(m,e,a,b,y,d):
             strap(m,"Lattice",e,knots[j],(t+s*p*.5,y+(.39 if j<10 else -.39)),.052,d)
 
 
-def mall(m,e,height=5.87,restaurant=False,cafe=False,undercroft=False):
+def frieze_only(m,e,lo,hi,height):
+    m.panel("Joint",e,lo,hi,height-1.04,height,.04)
+    grille(m,e,lo+.04,hi-.04,height-.52,.108)
+    for y in (height-.99,height-.06):
+        m.rib("Bronze",e,lo,hi,y-.043,y+.043,0,.195,"ftb")
+
+
+def mall(m,e,height=5.87,restaurant=False,cafe=False,undercroft=False,rooms=()):
+    """Shopping street front. `rooms` = bays that open into a modelled interior, which brings its own glazing: only piers and frieze here."""
     if e.L < 4.9:
         m.panel("Mauve",e,0,e.L,0,height)
         return
@@ -288,6 +296,9 @@ def mall(m,e,height=5.87,restaurant=False,cafe=False,undercroft=False):
     for j,(a,b) in enumerate(zip(B,B[1:])):
         lo,hi = a+.97,b-.97
         mid = (lo+hi)/2
+        if j in rooms:
+            frieze_only(m,e,lo,hi,height)
+            continue
         m.panel("Shop",e,lo,hi,0,height,0)
         if undercroft and j%3 != 1:
             for t in bays(e.L,.33,lo,hi):
@@ -302,10 +313,7 @@ def mall(m,e,height=5.87,restaurant=False,cafe=False,undercroft=False):
             for y in (.92,1.68):
                 m.rib("Bronze",e,t-.036,t+.036,y-.04,y+.04,0,.1)
         m.rib("Eave",e,lo,hi,3.72,height-1.04,0,.16,"ftb")
-        m.panel("Joint",e,lo,hi,height-1.04,height,.04)
-        grille(m,e,lo+.04,hi-.04,height-.52,.108)
-        for y in (height-.99,height-.06):
-            m.rib("Bronze",e,lo,hi,y-.043,y+.043,0,.195,"ftb")
+        frieze_only(m,e,lo,hi,height)
         if restaurant:
             m.extrude("Wine",e,mid,[(0,4.6),(1.57,3.61),(1.57,3.25),(1.69,3.25),
                                   (1.69,3.68),(0,4.73)],hi-lo)

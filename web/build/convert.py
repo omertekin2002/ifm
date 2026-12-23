@@ -19,7 +19,7 @@ CELL = 400                                                          # metres: lo
 PACKS = {
     "towers": ["CBRT", "ZiraatA", "ZiraatB", "ZiraatPodium", "HalkA", "HalkB", "VakifA", "VakifB", "KuveytTurk"],
     "blocks": ["BlockA", "BlocksBC", "BlocksDEF", "BlockG", "BlockH", "BlocksIJ", "BlocksKL", "BlocksMN", "Mosque"],
-    "plaza": ["PlazaDeck", "Pavilions", "PavilionsNorth", "ZiraatGate"],
+    "plaza": ["PlazaDeck", "Piaz", "Pavilions", "PavilionsNorth", "ZiraatGate"],
     "ground": ["GroundSW1", "GroundSW2", "GroundN", "GroundE", "GroundWest"],
     "roads": ["Roads", "RoadFurniture"],
     "landmarks": ["LandmarksNear", "LandmarksFar"],
@@ -27,7 +27,7 @@ PACKS = {
 }
 CAST = {"towers", "blocks", "plaza", "ground", "roads"}
 # Roblox's own textures darken asphalt and grass, and looks.py makes up for that. The page draws plain colours, so these differ here.
-WEB = {("Roads", "Grass"): (104, 126, 66), ("Roads", "Dry"): (117, 112, 71), ("ZiraatA", "Edge"): (124, 131, 137), ("ZiraatB", "Edge"): (124, 131, 137), ("ZiraatA", "Dark"): (108, 116, 122), ("ZiraatB", "Dark"): (108, 116, 122), **{(n, k): c for n in ("ZiraatA", "ZiraatB") for k, c in dict(SeamGlass=(40, 48, 56), SeamSlat=(62, 70, 77)).items()}}
+WEB = {("Piaz", "Globe"): (255, 226, 176), ("Piaz", "Marble"): (232, 228, 222), ("Roads", "Grass"): (104, 126, 66), ("Roads", "Dry"): (117, 112, 71), ("ZiraatA", "Edge"): (124, 131, 137), ("ZiraatB", "Edge"): (124, 131, 137), ("ZiraatA", "Dark"): (108, 116, 122), ("ZiraatB", "Dark"): (108, 116, 122), **{(n, k): c for n in ("ZiraatA", "ZiraatB") for k, c in dict(SeamGlass=(40, 48, 56), SeamSlat=(62, 70, 77)).items()}}
 WEB_MATERIAL = {"Asphalt": .7, "Cobblestone": .85}
 linear = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 
@@ -68,8 +68,8 @@ def kind(mat, material, model):
     return "metal" if material == "Metal" else "matte"
 
 
-# Loose plants can be walked through; everything else that is drawn is solid (web/src/body.js)
-SOFT = {"Leaf", "LeafDark", "Sage", "Straw", "Gold", "GoldTip", "Silver", "Bloom", "Rust", "Rust2", "RustTip", "Tuft", "Rosemary", "Rosemary2", "RedBed", "RedBed2", "Scrub", "Scrub2", "Stalk", "Conifer", "Pine", "Shrub"}
+# Loose plants, chairs and curtains can be walked through; everything else that is drawn is solid (web/src/body.js)
+SOFT = {"ChairWood", "ChairSeat", "ChairRed", "ChairTeak", "Curtain", "Leaf", "LeafDark", "Sage", "Straw", "Gold", "GoldTip", "Silver", "Bloom", "Rust", "Rust2", "RustTip", "Tuft", "Rosemary", "Rosemary2", "RedBed", "RedBed2", "Scrub", "Scrub2", "Stalk", "Conifer", "Pine", "Shrub"}
 
 
 def parts(P, I):

@@ -31,6 +31,10 @@ def module(j, ids):
         L.append(f'\t\t{{ pos = {vec(s["pos"])}, normal = {vec(s["normal"])}, w = {num(s["w"])}, h = {num(s["h"])}, text = {q(s["text"])}, color = {vec(s["color"])}, font = {q(s["font"])}, glow = {str(bool(s["glow"])).lower()} }},')
     L += ["\t} :: { any },", "\ttrees = {"]
     for t in j.get("trees", []): L.append(f'\t\t{{ {q(t[0])}, {", ".join(num(v) for v in t[1:])} }},')
+    if j.get("lights"):
+        L += ["\t} :: { any },", "\tlights = {"]
+        for s in j["lights"]: L.append(f'\t\t{{ pos = {vec(s["pos"])}, reach = {num(s["reach"])}, brightness = {num(s["brightness"])}, color = {vec(s["color"])} }},')
+    if j.get("solids"): L += ["\t} :: { any },", "\tsolids = {"] + [f"\t\t{vec(s)}," for s in j["solids"]]
     return "\n".join(L + ["\t} :: { any },", "}"]) + "\n"
 
 

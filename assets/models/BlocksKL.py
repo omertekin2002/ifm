@@ -415,7 +415,8 @@ def podium(m):
     E = edges(storefront)
     for e in E:
         west = e is nearest(E,WEST,-66)
-        mall(m,e,5.84,restaurant=e is nearest(E,287,-54),undercroft=west)
+        plaza = e is nearest(E,287,-54)                     # its two bays next to the corner are the restaurant Piaz (Piaz.py)
+        mall(m,e,5.84,restaurant=plaza,undercroft=west,rooms=(0,1) if plaza else ())
     m.collider(storefront,0,5.84)
     basement(m,offset(storefront,-.42))
     m.flat("Eave",storefront,0,False)

@@ -187,9 +187,13 @@ for (const q of blocks.values()) {
   for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const h = topAt(q.l, A + a, D + b); if (h > -900) { m[b * S + a] = 1; tops[b * S + a] = h; feet[b * S + a] = block(q.l, Math.floor((A + a) / B), Math.floor((D + b) / B)).foot[((D + b) & (B - 1)) * B + ((A + a) & (B - 1))] / 100; any = true; } }
   if (!any) continue;
   // close gaps nobody fits through (balusters, louvres): grow by 2 cells, shrink again
-  const grown = new Uint8Array(S * S), shut = new Uint8Array(S * S);
-  for (let b = 2; b < S - 2; b++) for (let a = 2; a < S - 2; a++) if (m[b * S + a]) for (const o of DISC) grown[b * S + a + o] = 1;
-  for (let b = 4; b < S - 4; b++) for (let a = 4; a < S - 4; a++) { const at = b * S + a; if (m[at]) { shut[at] = 1; continue; } if (!grown[at]) continue; let v = 1; for (const o of DISC) if (!grown[at + o]) { v = 0; break; } shut[at] = v; }
+  const close = (m) => {
+    const grown = new Uint8Array(S * S), shut = new Uint8Array(S * S);
+    for (let b = 2; b < S - 2; b++) for (let a = 2; a < S - 2; a++) if (m[b * S + a]) for (const o of DISC) grown[b * S + a + o] = 1;
+    for (let b = 4; b < S - 4; b++) for (let a = 4; a < S - 4; a++) { const at = b * S + a; if (m[at]) { shut[at] = 1; continue; } if (!grown[at]) continue; let v = 1; for (const o of DISC) if (!grown[at + o]) { v = 0; break; } shut[at] = v; }
+    return shut;
+  };
+  const shut = close(m);
   // a slit between two low obstacles, too narrow for anybody: its floor comes up level with the lower of the two
   for (let k = 0; k < BLOCK; k++) for (let i = 0; i < BLOCK; i++) {
     let gap = 0, all = true, h = 999; for (let b = 0; b < SUB && all; b++) for (let a = 0; a < SUB; a++) { const at = (pad + k * SUB + b) * S + pad + i * SUB + a; if (!shut[at]) { all = false; break; } if (!m[at]) gap++; }
@@ -197,16 +201,25 @@ for (const q of blocks.values()) {
     for (let b = -3; b < SUB + 3; b++) for (let a = -3; a < SUB + 3; a++) { const t = tops[(pad + k * SUB + b) * S + pad + i * SUB + a]; if (t > -900) h = Math.min(h, t); }
     const c = (q.bk * BLOCK + k) * NX + q.bi * BLOCK + i; for (let f = first[c]; f < first[c + 1]; f++) if (layerOf(f) === q.l && reached[f] && h > fy[f] + STEP && h < fy[f] + JUMP) slits.push([f, h]);
   }
-  // directed edges with the blocked cell on their left; followed to loops, cut at the block border
-  const next = new Map(), W = S + 1, on = (a, b) => a >= pad && b >= pad && a < S - pad && b < S - pad && shut[b * S + a], put = (p, r) => { if (!next.has(p)) next.set(p, []); next.get(p).push(r); };
-  for (let b = pad; b < S - pad; b++) for (let a = pad; a < S - pad; a++) { if (!shut[b * S + a]) continue; const at = b * W + a;
-    if (!shut[(b - 1) * S + a]) put(at + 1, at); if (!shut[(b + 1) * S + a]) put(at + W, at + W + 1); if (!shut[b * S + a - 1]) put(at, at + W); if (!shut[b * S + a + 1]) put(at + W + 1, at + 1); }
-  const starts = [...next.keys()], into = new Map(); for (const L of next.values()) for (const r of L) into.set(r, (into.get(r) ?? 0) + 1);
-  starts.sort((p, r) => (into.get(p) ?? 0) - (into.get(r) ?? 0));            // open chains (cut by the border) from their beginning
-  for (const s0 of starts) while (next.get(s0)?.length) {
-    const L = [s0]; let p = s0, dir = 0;
-    while (next.get(p)?.length) { const N = next.get(p); let j = 0; if (N.length > 1 && dir) j = Math.max(0, N.findIndex((r) => r - p !== dir)); const r = N.splice(j, 1)[0]; dir = r - p; p = r; L.push(p); if (p === s0) break; }
-    outline(L.map((v) => [v % W, Math.floor(v / W)]), feet, A, D, shut, tops, q.l);
+  follow(shut, null);
+  // Something low that stands against something tall (a bench at a wall) is one shape with it, but people can climb it and must then meet the
+  // tall part: the outline of the tall cells, as far as low ones hide it.
+  const tall = new Uint8Array(S * S); let low = false, high = false;
+  for (let at = 0; at < S * S; at++) if (m[at]) { if (tops[at] > feet[at] + JUMP) { tall[at] = 1; high = true; } else low = true; }
+  if (low && high) follow(close(tall), shut);
+  // directed edges with the blocked cell on their left; followed to loops, cut at the block border. behind: only edges facing these cells
+  function follow(shut, behind) {
+    const next = new Map(), W = S + 1, put = (p, r) => { if (!next.has(p)) next.set(p, []); next.get(p).push(r); }, free = (at) => !shut[at] && (!behind || behind[at]);
+    for (let b = pad; b < S - pad; b++) for (let a = pad; a < S - pad; a++) { if (!shut[b * S + a]) continue; const at = b * W + a;
+      if (free((b - 1) * S + a)) put(at + 1, at); if (free((b + 1) * S + a)) put(at + W, at + W + 1); if (free(b * S + a - 1)) put(at, at + W); if (free(b * S + a + 1)) put(at + W + 1, at + 1); }
+    const starts = [...next.keys()], into = new Map(); for (const L of next.values()) for (const r of L) into.set(r, (into.get(r) ?? 0) + 1);
+    starts.sort((p, r) => (into.get(p) ?? 0) - (into.get(r) ?? 0));            // open chains (cut by the border) from their beginning
+    for (const s0 of starts) while (next.get(s0)?.length) {
+      const L = [s0]; let p = s0, dir = 0;
+      while (next.get(p)?.length) { const N = next.get(p); let j = 0; if (N.length > 1 && dir) j = Math.max(0, N.findIndex((r) => r - p !== dir)); const r = N.splice(j, 1)[0]; dir = r - p; p = r; L.push(p); if (p === s0) break; }
+      if (behind && L.length < 5) continue;
+      outline(L.map((v) => [v % W, Math.floor(v / W)]), feet, A, D, shut, tops, q.l);
+    }
   }
 }
 function straighten(P, eps) {
@@ -221,9 +234,9 @@ function outline(P, feet, A, D, shut, tops, l) {
   // posts, bollards, bins, planters: one box around the whole thing
   if (P[0][0] === P[P.length - 1][0] && P[0][1] === P[P.length - 1][1]) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, area = 0; P.forEach(([x, z], i) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); if (i) area += P[i - 1][0] * z - x * P[i - 1][1]; });
-    if (area > 0) return;                                                              // a hole: the inside of something hollow
     if (Math.max(x1 - x0, z1 - z0) * F < zone(X0 + A * F, Z0 + D * F).thin) return;
-    if (Math.max(x1 - x0, z1 - z0) * F < 2.4) {
+    // (a hole, area > 0, is a spot with obstacles all around: it gets walls below if people can jump into it)
+    if (area <= 0 && Math.max(x1 - x0, z1 - z0) * F < 2.4) {
       let best = null; for (let a = 0; a < 90; a += 7.5) { const ux = Math.cos(a * Math.PI / 180), uz = Math.sin(a * Math.PI / 180); let p0 = 1e9, p1 = -1e9, q0 = 1e9, q1 = -1e9; for (const [x, z] of P) { const p = x * ux + z * uz, q = z * ux - x * uz; p0 = Math.min(p0, p); p1 = Math.max(p1, p); q0 = Math.min(q0, q); q1 = Math.max(q1, q); } const size = (p1 - p0) * (q1 - q0); if (!best || size < best.size - 0.5) best = { size, ux, uz, p0, p1, q0, q1 }; }
       if (Math.abs(area) / 2 > best.size * 0.45 || best.size < 60) {
         let y0 = Infinity, top = -999; for (const [x, z] of P) { for (const [i, k] of SIDE) { const f = openAt(footAt(x, z), A + x + i * 3, D + z + k * 3, l, topNear(x, z)); if (f !== null) y0 = Math.min(y0, fy[f]); } }

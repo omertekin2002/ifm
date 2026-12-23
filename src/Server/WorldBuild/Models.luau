@@ -78,6 +78,32 @@ local function sign(parent: Instance, s: any)
 	p.Parent = parent
 end
 
+local function lamp(parent: Instance, s: any)
+	local p = Instance.new("Part")
+	p.Name = "Lamp"
+	p.Size = Vector3.new(0.05, 0.05, 0.05)
+	p.Position = v3(s.pos) * M
+	ghost(p)
+	p.CanCollide = false
+	p.CanQuery = false
+	local l = Instance.new("PointLight")
+	l.Range = s.reach * M
+	l.Brightness = s.brightness
+	l.Color = Color3.fromRGB(s.color[1], s.color[2], s.color[3])
+	l.Parent = p
+	p.Parent = parent
+end
+
+local function solid(parent: Instance, s: { number })
+	local lo, hi = Vector3.new(s[1], s[3], s[5]), Vector3.new(s[2], s[4], s[6])
+	local p = Instance.new("Part")
+	p.Name = "Solid"
+	p.Size = (hi - lo) * M
+	p.Position = (lo + hi) / 2 * M
+	ghost(p)
+	p.Parent = parent
+end
+
 -- Runs `make` for every record of the generated modules in a folder: numbers separated by commas, records by spaces.
 local function records(parent: Instance, name: string, folder: Instance, make: ((number) -> number) -> Part): number
 	local old = parent:FindFirstChild(name)
@@ -149,6 +175,12 @@ function Models.build(parent: Instance, only: { [string]: boolean }?): { [string
 			for _, s in d.signs do
 				sign(m, s)
 				count.signs += 1
+			end
+			for _, s in d.solids or {} do
+				solid(m, s)
+			end
+			for _, s in d.lights or {} do
+				lamp(m, s)
 			end
 			if #d.trees > 0 then
 				if not wantsTrees then

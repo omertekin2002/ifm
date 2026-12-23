@@ -144,6 +144,11 @@ Changes to lettering or trees need no upload, only steps 1 and 4 with
 `gen_models.py` in between. Colours matched in Studio are in
 `assets/looks.json`, which the web page uses too.
 
+The restaurant Piaz in block K is the one building with an interior: `Piaz.py` (room, storefront,
+terrace), `piaz_furniture.py` and the traced logo `piaz_logo.json`. `BlocksKL.py` leaves its two bays
+open. A model can also carry lamps (`m.light`) and invisible boxes (`m.solid`, for ceilings and the shell
+of a room); both exist only in Roblox and need no upload.
+
 Trees are twelve uploaded meshes listed in `assets/tree-manifest.json`. To change
 them, run `assets/blender/trees.py`, then `tools/campus/leaf_backs.py` (back faces)
 and `tools/campus/leaf_textures.py` (leaf images), upload the results, update the

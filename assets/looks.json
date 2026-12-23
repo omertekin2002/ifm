@@ -15,5 +15,6 @@
  "RoadFurniture": {"HexA": [186, 180, 162], "HexB": [172, 166, 148], "HexC": [196, 188, 168]},
  "GroundWest": {"White": [214, 213, 207]},
  "GroundSW1": {"White": [214, 213, 207]},
- "GroundSW2": {"White": [214, 213, 207]}
+ "GroundSW2": {"White": [214, 213, 207]},
+ "Piaz": {"StripeB": [134, 128, 130], "StripeA": [206, 200, 196], "Copper": [204, 112, 74], "Marble": [208, 204, 199], "Globe": [240, 212, 166], "Canvas": [236, 230, 216], "ChairSeat": [208, 198, 180]}
 }

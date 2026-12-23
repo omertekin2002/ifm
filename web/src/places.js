@@ -8,6 +8,7 @@ export const PLACES = [
   { id: 'halkbank', name: 'Halkbank', eye: [250, 70, 430], target: [66, 100, 60], back: 1.02, walk: [73, -7, 170], look: [70, 38, 60] },
   { id: 'vakifbank', name: 'VakıfBank', eye: [176, 6, 330], target: [164, 88, 60], back: 1.15, walk: [162, -7, 168], look: [164, 30, 60] },
   { id: 'mosque', name: 'Mosque', eye: [476, 25, 92], target: [380, 8, -18], walk: [344, 0, -24], look: [385, 9, -18] },
+  { id: 'piaz', name: 'Piaz', eye: [312.6, 1.75, -44.6], target: [306.5, 2, -58], walk: [313.2, 0, -45.2], look: [312, 2, -58] },
   { id: 'west-garden', name: 'West garden', eye: [-473, 5, 140], target: [-400, 12, 70], walk: [-476, -9, 150], look: [-400, 12, 70] },
   { id: 'above', name: 'From above', eye: [20, 900, 260], target: [20, 0, 0], back: 1.15 },
 ];

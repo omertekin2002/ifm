@@ -151,7 +151,7 @@ def cells(bounds, solid):
 # ---- model ------------------------------------------------------------------------------------------------------
 class Model:
     def __init__(self, name):
-        self.name, self.mats, self.tris, self.smooth, self.colliders, self.signs, self.trees = name, {}, defaultdict(list), {}, [], [], []
+        self.name, self.mats, self.tris, self.smooth, self.colliders, self.signs, self.trees, self.lights, self.solids = name, {}, defaultdict(list), {}, [], [], [], [], []
 
     def mat(self, key, material, color, reflectance=0.0, transparency=0.0, smooth=0, shadow=True):
         """material = Enum.Material name; smooth = crease angle in degrees (0 = flat shading)."""
@@ -340,6 +340,14 @@ class Model:
         c = e.at(t, y, d)
         self.signs.append(dict(pos=[round(v, 3) for v in c], normal=[round(e.n[0], 5), round(e.n[1], 5)], w=w, h=h, text=text, color=list(color), font=font, glow=glow))
 
+    def light(self, x, y, z, reach, brightness=1.0, color=(255, 226, 184)):
+        """Lamp in Roblox (PointLight without shadows), reach in metres (at most 16). The web page has none."""
+        self.lights.append(dict(pos=[round(x, 2), round(y, 2), round(z, 2)], reach=reach, brightness=brightness, color=list(color)))
+
+    def solid(self, x0, x1, y0, y1, z0, z1):
+        """Invisible box in Roblox for what collision.mjs doesn't make: ceilings, or people jump out over the walls."""
+        self.solids.append([round(v, 2) for v in (x0, x1, y0, y1, z0, z1)])
+
     def tree(self, kind, x, y, z, scale=1.0):
         """One of the finished tree meshes, foot at x, y, z: Magnolia (4.6-5.2 m), Slim (4.6), Clipped (4.3), Olive (3-3.6), Cloud (2.3), BareRed (3.6), BareTall (6.5)."""
         assert kind in ("Magnolia", "Slim", "Clipped", "Olive", "Cloud", "BareRed", "BareTall"), kind
@@ -378,7 +386,7 @@ class Model:
         blob.extend(b"\0" * (-len(blob) % 4)); js = json.dumps(g, separators=(",", ":")).encode(); js += b" " * (-len(js) % 4)
         with open(os.path.join(out, self.name + ".glb"), "wb") as f:
             f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(js) + len(blob)) + struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
-        json.dump(dict(name=self.name, materials={k: v for k, v in self.mats.items() if self.tris.get(k)}, objects=objs, colliders=self.colliders, signs=self.signs, trees=self.trees), open(os.path.join(out, self.name + ".json"), "w"))
+        json.dump(dict(name=self.name, materials={k: v for k, v in self.mats.items() if self.tris.get(k)}, objects=objs, colliders=self.colliders, signs=self.signs, trees=self.trees, **(dict(lights=self.lights) if self.lights else {}), **(dict(solids=self.solids) if self.solids else {})), open(os.path.join(out, self.name + ".json"), "w"))
         big = [o for o in objs if max(b - a for a, b in zip(o["min"], o["max"])) > 550]
         assert not big, f"over Roblox's 2048-stud limit: {[o['name'] for o in big]}"
         print(f"{self.name}: {self.count()} triangles in {len(objs)} meshes; " + ", ".join(f"{k} {len(v)}" for k, v in self.tris.items()))
