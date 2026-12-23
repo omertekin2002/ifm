@@ -39,7 +39,7 @@ def module(j, ids):
 
 
 # car paint as seen in the game: Roblox mixes blue sky into every reflection, so cars get their shine from the Metal material instead
-PAINT = {"Bmw420i": (12, 58, 27), "Auris": (122, 112, 106)}
+PAINT = {"Bmw420i": (12, 58, 27), "Auris": (117, 111, 109)}
 
 
 def vehicles():

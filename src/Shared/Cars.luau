@@ -4,7 +4,7 @@ export type Car = { id: string, name: string, note: string, top: number, pull: n
 
 local list: { Car } = {
 	{ id = "Bmw420i", name = "Melih Abi'nin 420i", note = "Coupé · green", top = 235, pull = 7.2, brake = 15, grip = 14, steer = 33, rear = true, room = { 0.88, 0.74 } },
-	{ id = "Auris", name = "Karacan'ın Auris", note = "Hatchback · grey-brown", top = 195, pull = 5.4, brake = 14, grip = 12, steer = 35, rear = false, room = { 0.95, 0.88 } },
+	{ id = "Auris", name = "Karacan'ın Auris", note = "Hatchback · grey-brown", top = 195, pull = 5.4, brake = 14, grip = 12, steer = 35, rear = false, room = { 0.78, 0.74 } },
 }
 local byId: { [string]: Car } = {}
 for _, c in list do

@@ -1,4 +1,35 @@
 {
+ "Auris": {
+  "asset_id": 132529685858980,
+  "meshes": {
+   "Auris_Chrome_1": 126063780018864,
+   "Auris_DRL_1": 122602497186881,
+   "Auris_Disc_1": 78253145701302,
+   "Auris_Glass_1": 134539963370176,
+   "Auris_InteriorLight_1": 99003337677887,
+   "Auris_Interior_1": 134637191926016,
+   "Auris_LightClear_1": 139060738727876,
+   "Auris_Metal_1": 91419080016145,
+   "Auris_PaintDark_1": 118354890981332,
+   "Auris_Paint_1": 85250458387057,
+   "Auris_Paint_2": 117015291180982,
+   "Auris_Plate_1": 71795022736009,
+   "Auris_Screen_1": 139187509014936,
+   "Auris_TailGlow_1": 116601277023646,
+   "Auris_TailLight_1": 74863978591112,
+   "Auris_Trim_1": 82093528081952
+  },
+  "sha1": "c346a1aa3e4c885376cec89346c0b8762eb0cd2d"
+ },
+ "AurisWheel": {
+  "asset_id": 120657634552028,
+  "meshes": {
+   "AurisWheel_Hub_1": 137825740293151,
+   "AurisWheel_Rim_1": 102008466892219,
+   "AurisWheel_Tire_1": 88774638346284
+  },
+  "sha1": "4dea1cd483f07bb5fb32eb5e9a292224b51a0856"
+ },
  "BlockA": {
   "asset_id": 113212477778899,
   "meshes": {
