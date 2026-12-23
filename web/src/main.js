@@ -9,6 +9,7 @@ import { makeSigns } from './signs.js';
 import { makeTrees } from './trees.js';
 import { World, Solid, LIMIT, EYE } from './body.js';
 import { makeWalk, tapped } from './walk.js';
+import { makeGarage } from './drive.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -122,7 +123,7 @@ function resize() {
 const names = [], boxes = [];
 const drawn = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion() };
 let sharp = false, quiet = 0, before = 0, average = 25, frames = 0, trees = null, info = null, flight = null, ready = false, lost = false;
-let mode = 'orbit', walk = null, clock = 0, fov = 50;               // orbit, arriving (on the way to a spot), walk
+let mode = 'orbit', walk = null, garage = null, clock = 0, fov = 50;               // orbit, arriving (on the way to a spot), walk
 const fingers = new Map();
 const ratio = (r) => { if (Math.abs(renderer.getPixelRatio() - r) > 0.01) renderer.setPixelRatio(r); };
 // how far the picture has shifted on screen since it was last drawn, in pixels
@@ -286,11 +287,11 @@ addEventListener('hashchange', () => show(location.hash.slice(1)));
 // ---- walking and flying
 function setMode(m) { mode = m; controls.enabled = m === 'orbit'; $('walk').textContent = m === 'orbit' ? 'Walk' : 'Overview'; resize(); }
 // Goes to a spot and hands over there
-function arrive(x, y, z, look, flying) {
+function arrive(x, y, z, look, flying, then) {
   const h = flying ? Math.min(y, LIMIT.y) : walk.body.world.drop(x, z, y + 3), eye = new THREE.Vector3(x, h + EYE, z);
   if (walk.on) walk.ahead(controls.target);               // or the view would snap to where the last flight looked
   mode = 'arriving';
-  go(eye, look, () => { walk.start(x, h, z, look, flying); setMode('walk'); });
+  go(eye, look, () => { walk.start(x, h, z, look, flying); setMode('walk'); then?.(); });
   if (flight) setMode('arriving');
 }
 function visit(p) {
@@ -325,6 +326,48 @@ function leave() {
 }
 tapped($('walk'), (e) => { if ($('walk').disabled) return; if (mode === 'orbit') enter(e.pointerType === 'touch'); else leave(); });
 $('leave').onclick = leave;
+
+// ---- cars
+const ROAD = { at: [-318, -7.6, 167.4], look: [-250, -6, 167.4] };       // where a drive starts from the overview
+let byTouch = false, fetching = false;
+function openGarage() {
+  if (!garage || garage.riding && mode !== 'walk' || mode === 'arriving') return;
+  walk.unlock();
+  $('garage-note').textContent = '';
+  $('garage').showModal();
+}
+// Back to the mouse after the menu has closed, inside the click that closed it
+const closeGarage = () => { $('garage').close(); if (mode === 'walk' && !walk.paused) walk.capture(); };
+async function pick(id) {
+  if (fetching) return;
+  fetching = true;
+  garage.engine.wake();
+  const from = mode;
+  if (from === 'orbit') { $('garage').close(); walk.prepare(byTouch); flight = null; } else $('garage-note').textContent = 'Bringing the car…';
+  const come = async () => {
+    const { x, y, z, yaw } = walk.state(), r = await garage.bring(id, x, y, z, yaw);
+    fetching = false;
+    if (mode !== 'walk') return;
+    if (r === 'ok') { if ($('garage').open) closeGarage(); if (walk.paused) walk.resume(); walk.board(); return; }
+    const text = r === 'room' ? 'No room for a car here. Go to a more open spot.' : 'The car didn’t load. Check your connection and try again.';
+    if ($('garage').open) $('garage-note').textContent = text; else notice(text);
+  };
+  if (from === 'orbit') arrive(...ROAD.at, new THREE.Vector3(...ROAD.look), false, come); else { if (garage.riding) walk.alight(); await come(); }
+}
+function fillGarage() {
+  for (const c of garage.have) {
+    const b = Object.assign(document.createElement('button'), { type: 'button' });
+    b.append(Object.assign(document.createElement('strong'), { textContent: c.name }), Object.assign(document.createElement('span'), { textContent: `${c.note} · ${c.top} km/h` }));
+    b.dataset.car = c.id;
+    tapped(b, (e) => { byTouch = e.pointerType === 'touch'; pick(c.id); });
+    $('car-list').append(b);
+  }
+  $('drive').hidden = !garage.have.length;
+  $('drive').disabled = false;
+  $('sound').onchange = (e) => { garage.engine.muted = !e.target.checked; };
+}
+tapped($('drive'), () => { if (!$('drive').disabled) openGarage(); });
+$('garage-close').onclick = closeGarage;
 
 // ---- wheel and pinch: aim at what is under the pointer, so that zooming slows down in front of it and can always reach it
 const dir = new THREE.Vector3();
@@ -440,7 +483,10 @@ async function load() {
     }
     if (file === 'towers') makeSigns(info.signs).then((s) => { scene.add(s); wake(); }, (e) => console.error('signs', e));
   }
-  walk = makeWalk({ canvas, camera, calm, world: new World(solids, info.trees) });
+  const solid3 = new World(solids, info.trees);
+  garage = makeGarage({ scene, camera, world: solid3, info, materials, load: (file) => twice(() => loader.loadAsync(model(file + '.glb'))).then((g) => g.scene, (e) => { console.warn(file, e); return null; }), wake });
+  walk = makeWalk({ canvas, camera, calm, world: solid3, garage, menu: openGarage });
+  fillGarage();
   $('walk').disabled = false;
   $('loading').classList.add('done');
   ready = true;
@@ -472,4 +518,4 @@ load().catch((e) => {
   console.error(e);
   notice('The model didn’t load. Check your connection and reload the page.');
 });
-if (import.meta.env.DEV || location.search.includes('debug')) window.ifm = { camera, controls, renderer, scene, wake, show, ground, roof, THREE, get walk() { return walk; }, state: () => ({ mode, sharp, moving, flight: !!flight, average }) };
+if (import.meta.env.DEV || location.search.includes('debug')) window.ifm = { camera, controls, renderer, scene, wake, show, ground, roof, THREE, get walk() { return walk; }, get garage() { return garage; }, state: () => ({ mode, sharp, moving, flight: !!flight, average }) };

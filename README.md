@@ -233,7 +233,8 @@ terrain, and `web/build/pack.mjs` compresses them for the browser.
 | `cd web && node build/shoot.mjs OUT_DIR` | Opens the built page in Chromium, photographs every view and measures speed. `--phone` emulates a phone |
 | `cd web && node build/test.mjs` | Checks the overview: controls, loading errors and phone gestures in the built page |
 | `cd web && node build/walk.test.mjs` | Sends a few hundred people walking and flying through the model, without a browser |
-| `cd web && node build/explore.test.mjs` | Checks walking and flying in the built page. `ONLY=desktop`, `phone` or `extra` runs one part |
+| `cd web && node build/car.test.mjs` | Tests how the cars drive, crash and park, without a browser |
+| `cd web && node build/explore.test.mjs` | Checks walking, flying and driving in the built page. `ONLY=desktop`, `phone`, `extra` or `drive` runs one part |
 
 Run `make web-deploy` after changing a model. It needs the exports and terrain
 files on the laptop, so GitHub can't build the page itself. Set `CHROMIUM` to a
@@ -243,6 +244,10 @@ walking and building names are in `web/src/places.js`.
 People on foot collide with the drawn triangles themselves (`web/src/body.js`).
 Loose plants and barrier
 arms let them pass: see `SOFT` and `arms` in `web/build/convert.py`.
+
+Cars on the page: `web/src/cars.js` lists them (`draft: true` keeps one back), `car.js` moves them,
+`drive.js` draws them and `engine.js` makes the sound. `pack.mjs` takes the models from
+`studio/uploads/vehicles`. A car is only downloaded once somebody picks it.
 
 ## Alternative two-way workflow
 

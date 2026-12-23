@@ -48,18 +48,23 @@ export class World {
       this.trunks.get(key).push(t);
     }
     this.near = new Float32Array(N * 4096);
+    this.reach = REACH;                                   // how far around a point triangles are collected,
+    this.slack = 0.65;                                    // and how much of that is always kept
     this.count = 0;
     this.at = null;
     this.stems = [];
   }
 
+  // The same world with a memory of its own, for something else that moves
+  probe(reach = REACH, slack = 0.65) { return Object.assign(Object.create(World.prototype), { solids: this.solids, trunks: this.trunks, near: new Float32Array(N * 1024), count: 0, at: null, stems: [], reach, slack }); }
+
   // Collects the triangles around a point
   gather(x, y, z) {
     const h = this.at;
-    if (h && Math.abs(h[0] - x) < REACH - 0.65 && Math.abs(h[2] - z) < REACH - 0.65 && y - h[1] > -2.5 && y - h[1] < 2.5) return;
+    if (h && Math.abs(h[0] - x) < this.reach - this.slack && Math.abs(h[2] - z) < this.reach - this.slack && y - h[1] > -2.5 && y - h[1] < 2.5) return;
     this.at = [x, y, z];
     this.count = 0;
-    const x0 = x - REACH, x1 = x + REACH, z0 = z - REACH, z1 = z + REACH, y0 = y - BELOW, y1 = y + ABOVE;
+    const x0 = x - this.reach, x1 = x + this.reach, z0 = z - this.reach, z1 = z + this.reach, y0 = y - BELOW, y1 = y + ABOVE;
     for (const s of this.solids) {
       const b = s.box;
       if (b[0] > x1 || b[3] < x0 || b[1] > y1 || b[4] < y0 || b[2] > z1 || b[5] < z0) continue;
@@ -133,23 +138,28 @@ function slice(a, n, lo, hi) {
   return m;
 }
 
+// Highest floor at a point among the triangles collected last
+export function floor(w, x, z, top) {
+  const { near: a, count } = w;
+  let h = -Infinity;
+  for (let n = 0; n < count * N; n += N) {
+    if (a[n + 10] < FLAT || a[n + 14] > top || a[n + 15] <= h || a[n + 12] > x + 0.17 || a[n + 13] < x - 0.17 || a[n + 16] > z + 0.17 || a[n + 17] < z - 0.17) continue;
+    for (const [i, k] of FEET) { const l = level(a, n, x + i, z + k); if (l !== null && l <= top && l > h) h = l; }
+  }
+  return h;
+}
+
 const FEET = [[0, 0], [0.17, 0], [-0.17, 0], [0, 0.17], [0, -0.17]];
 export class Body {
   constructor(world) {
     this.world = world;
-    Object.assign(this, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, flying: false, grounded: false, safe: null });
+    Object.assign(this, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, flying: false, grounded: false, safe: null, radius: RADIUS, low: STEP, high: HEIGHT });       // low, high: walls count between these heights
   }
 
   // Highest floor under the feet that isn't above `top`
   support(x, y, z, top) {
     this.world.gather(x, y, z);
-    const { near: a, count } = this.world;
-    let h = -Infinity;
-    for (let n = 0; n < count * N; n += N) {
-      if (a[n + 10] < FLAT || a[n + 14] > top || a[n + 15] <= h || a[n + 12] > x + 0.17 || a[n + 13] < x - 0.17 || a[n + 16] > z + 0.17 || a[n + 17] < z - 0.17) continue;
-      for (const [i, k] of FEET) { const l = level(a, n, x + i, z + k); if (l !== null && l <= top && l > h) h = l; }
-    }
-    return h;
+    return floor(this.world, x, z, top);
   }
 
   // Lowest floor or ceiling that cuts through the space between two heights
@@ -167,12 +177,12 @@ export class Body {
 
   // Pushes the body out of walls and trunks; returns how deep it was still inside something at the end
   push() {
-    const w = this.world;
+    const w = this.world, RADIUS = this.radius;
     let deep = 0;
     for (let round = 0; round < 6; round++) {
       deep = 0;
       w.gather(this.x, this.y, this.z);
-      const a = w.near, lo = this.y + STEP, hi = this.y + HEIGHT;
+      const a = w.near, lo = this.y + this.low, hi = this.y + this.high;
       for (let n = 0; n < w.count * N; n += N) {
         const x = this.x, z = this.z;
         if (Math.abs(a[n + 10]) >= FLAT || a[n + 14] >= hi || a[n + 15] <= lo || a[n + 12] > x + RADIUS || a[n + 13] < x - RADIUS || a[n + 16] > z + RADIUS || a[n + 17] < z - RADIUS) continue;
@@ -195,7 +205,7 @@ export class Body {
       }
       for (const t of w.stems) {
         const dx = this.x - t.x, dz = this.z - t.z, d = Math.hypot(dx, dz), r = t.r + RADIUS;
-        if (d >= r || t.y1 <= this.y || t.y0 >= this.y + HEIGHT) continue;
+        if (d >= r || t.y1 <= this.y || t.y0 >= this.y + this.high) continue;
         const k = d < 1e-5 ? 0 : r / d;
         deep = Math.max(deep, r - d);
         this.x = t.x + (k ? dx * k : r);

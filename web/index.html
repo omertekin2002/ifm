@@ -22,6 +22,7 @@
 </header>
 <div id="tools">
   <button id="walk" type="button" disabled>Walk</button>
+  <button id="drive" type="button" disabled>Drive</button>
   <button id="toggle-labels" type="button" aria-pressed="true">Names</button>
   <button id="open-about" type="button">About</button>
 </div>
@@ -31,6 +32,7 @@
   <div id="stick" aria-hidden="true"><i></i></div>
   <div id="pad"><button id="fly" type="button" aria-pressed="false">Fly</button><button id="up" type="button">Jump</button><button id="down" type="button">Down</button></div>
 </div>
+<div id="speed" aria-hidden="true"><b id="kmh">0</b> km/h</div>
 <section id="pause" aria-label="Menu">
   <div><button id="continue" type="button">Continue</button><button id="leave" type="button">Back to overview</button></div>
   <dl>
@@ -38,11 +40,21 @@
     <dt>Jump, run</dt><dd>Space, Shift</dd>
     <dt>Fly on or off</dt><dd>Double-tap Space, or F</dd>
     <dt>While flying</dt><dd>Space up, Shift down, double-tap W for speed</dd>
+    <dt>Cars</dt><dd>V picks one, E in and out</dd>
+    <dt>Driving</dt><dd>WASD, Space handbrake, C view, H horn, R back on the road</dd>
   </dl>
   <p>Or pick a place below to go there.</p>
 </section>
 <div id="loading" role="status"><span id="loading-text">Loading the towers</span><progress id="bar" max="1" value="0"></progress></div>
 <div id="notice" role="alert" hidden><p id="notice-text"></p><button id="reload" type="button">Reload</button><button id="dismiss" type="button">Close</button></div>
+<dialog id="garage" aria-labelledby="garage-title">
+  <h2 id="garage-title">Drive a car</h2>
+  <div id="car-list"></div>
+  <p id="garage-note" role="status"></p>
+  <label><input id="sound" type="checkbox" checked> Engine sound</label>
+  <p class="small">420i changed from <a href="https://sketchfab.com/3d-models/2021-bmw-430i-xdrive-coupe-4-series-3d507e8432494480b31bdc0dcdcf51d5">2021 BMW 430i xDrive Coupé</a> by Ddiaz Design, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
+  <button id="garage-close" type="button">Close</button>
+</dialog>
 <dialog id="about" aria-labelledby="about-title">
   <h2 id="about-title" tabindex="-1" autofocus>About this model</h2>
   <p>The Istanbul Finance Center campus as built, modelled from photos, maps and plans. It's a personal project with no connection to the campus, its owners or the banks. Many dimensions are estimates.</p>
@@ -53,6 +65,7 @@
     <dt>Zoom</dt><dd>Scroll or pinch</dd>
     <dt>Focus</dt><dd>Double-click or double-tap a spot</dd>
     <dt>Walk or fly</dt><dd>Press Walk. The controls show up on screen</dd>
+    <dt>Drive</dt><dd>Press Drive and pick a car</dd>
   </dl>
   <h3>Map data</h3>
   <ul>

@@ -14,9 +14,10 @@ export function tapped(el, act) {
   el.addEventListener('click', (e) => { if (e.timeStamp - t > 700) act(e); });
 }
 
-export function makeWalk({ canvas, camera, world, calm }) {
+// garage: the cars (drive.js). menu: opens the list of cars
+export function makeWalk({ canvas, camera, world, calm, garage, menu }) {
   const body = new Body(world), held = new Set(), euler = new THREE.Euler(0, 0, 0, 'YXZ'), want = { x: 0, z: 0 };
-  let on = false, paused = false, touch = false, yaw = 0, pitch = 0, lag = 0, dash = false, jumped = false, hintTimer = 0, flew = false, lockWanted = false, refused = false, greeting = 0;
+  let on = false, paused = false, touch = false, yaw = 0, pitch = 0, lag = 0, dash = false, jumped = false, hintTimer = 0, flew = false, lockWanted = false, refused = false, greeting = 0, looked = -1e9, near = false;
   const last = { up: -1e9, ahead: -1e9 }, stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, look = { id: null, x: 0, y: 0 };
   const root = document.documentElement, has = () => document.pointerLockElement === canvas;
 
@@ -33,11 +34,37 @@ export function makeWalk({ canvas, camera, world, calm }) {
     showFlying();
     hint(fly ? (touch ? 'Flying. Hold Up or Down to change height' : 'Flying. Space up, Shift down, double-tap W to go faster') : 'Walking', fly ? 5 : 1.5);
   }
+  // ---- cars
+  function setDriving(drive) {
+    root.classList.toggle('driving', drive);
+    $('fly').textContent = drive ? 'Get out' : 'Fly';
+    $('up').textContent = drive ? 'Brake' : 'Jump';
+    $('down').textContent = drive ? 'Horn' : 'Down';
+    held.clear();
+  }
+  function board() {
+    if (!garage.car) return;
+    garage.board();
+    setDriving(true);
+    yaw = garage.car.turn - Math.PI / 2;
+    pitch = -0.16;
+    looked = -1e9;
+    lag = 0;
+    hint(touch ? 'Left thumb drives and steers, right thumb looks' : 'WASD drives, Space handbrake, C view, E to get out. Esc for all keys', 8);
+  }
+  function alight() {
+    if (!garage.riding) return;
+    garage.alight(body);
+    setDriving(false);
+    showFlying();
+    pitch = 0;
+    hint(touch ? '' : 'E to get back in, V for the cars', 4);
+  }
   function showFlying() {
     flew = body.flying;
     root.classList.toggle('flying', flew);
     $('fly').setAttribute('aria-pressed', String(flew));
-    $('up').textContent = flew ? 'Up' : 'Jump';
+    if (!garage.riding) $('up').textContent = flew ? 'Up' : 'Jump';
   }
 
   // ---- mouse capture; where the browser refuses it, dragging turns the view instead
@@ -53,7 +80,7 @@ export function makeWalk({ canvas, camera, world, calm }) {
   }
   function greet() {
     greeting = performance.now();
-    hint(touch ? 'Left thumb walks, right thumb looks. Push further to run' : `${has() ? 'Mouse looks. ' : canvas.requestPointerLock && !refused ? '' : 'Drag to look. '}WASD walks, Space jumps, Shift runs. Double-tap Space to fly. Esc for the menu`, 9);
+    hint(touch ? 'Left thumb walks, right thumb looks. Push further to run' : `${has() ? 'Mouse looks. ' : canvas.requestPointerLock && !refused ? '' : 'Drag to look. '}WASD walks, Space jumps, Shift runs. Double-tap Space to fly, V for a car. Esc for the menu`, 9);
   }
   function pause() {
     if (!on || paused) return;
@@ -61,6 +88,7 @@ export function makeWalk({ canvas, camera, world, calm }) {
     lockWanted = false;
     if (has()) document.exitPointerLock();
     release();
+    garage.engine.quiet();
     hint('', 0);
     root.classList.add('paused');
     $('continue').focus({ preventScroll: true });
@@ -80,10 +108,13 @@ export function makeWalk({ canvas, camera, world, calm }) {
   addEventListener('blur', release);
 
   // ---- keys
-  const busy = (e) => !on || paused || e.isComposing || $('about').open || (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter'));
+  const busy = (e) => !on || paused || e.isComposing || $('about').open || $('garage').open || (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter'));
   addEventListener('keydown', (e) => {
     if (busy(e) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape' && !has()) { pause(); return; }
+    if (e.code === 'KeyV' && !e.repeat) { menu(); return; }
+    if (e.code === 'KeyE' && !e.repeat) { if (garage.riding) alight(); else if (garage.close(body)) board(); return; }
+    if (garage.riding && !e.repeat) { if (e.code === 'KeyC') garage.view(); if (e.code === 'KeyH') garage.engine.horn(true); if (e.code === 'KeyR') garage.car.back(); if (e.code === 'KeyF') return; }
     if (e.code === 'KeyF' && !e.repeat) { setFlying(!body.flying); return; }
     const m = MOVES[e.code];
     if (!m) return;
@@ -94,8 +125,9 @@ export function makeWalk({ canvas, camera, world, calm }) {
     if (m === 'ahead') { if (e.timeStamp - last.ahead < TWICE) dash = true; last.ahead = e.timeStamp; }
   });
   // macOS doesn't report keys released while Cmd is down
-  addEventListener('keyup', (e) => { if (e.key === 'Meta') { held.clear(); dash = false; } const m = MOVES[e.code]; if (m) held.delete(m); if (m === 'ahead') dash = false; });
+  addEventListener('keyup', (e) => { if (e.code === 'KeyH') garage.engine.horn(false); if (e.key === 'Meta') { held.clear(); dash = false; } const m = MOVES[e.code]; if (m) held.delete(m); if (m === 'ahead') dash = false; });
   function tapUp(t) {
+    if (garage.riding) return;
     if (t - last.up < TWICE) { setFlying(!body.flying); last.up = -1e9; return; }
     last.up = t;
     jumped = true;
@@ -103,7 +135,7 @@ export function makeWalk({ canvas, camera, world, calm }) {
 
   // ---- mouse and fingers
   for (const n of ['contextmenu', 'wheel']) canvas.addEventListener(n, (e) => { if (on || root.classList.contains('exploring')) e.preventDefault(); }, { passive: false });
-  const turn = (dx, dy, k) => { yaw -= dx * k; pitch = Math.min(1.54, Math.max(-1.54, pitch - dy * k)); };
+  const turn = (dx, dy, k) => { looked = performance.now(); yaw -= dx * k; pitch = Math.min(1.54, Math.max(-1.54, pitch - dy * k)); };
   canvas.addEventListener('pointerdown', (e) => {
     if (!on || paused) return;
     e.preventDefault();
@@ -133,16 +165,38 @@ export function makeWalk({ canvas, camera, world, calm }) {
   }
   for (const [id, m] of [['up', 'up'], ['down', 'shift']]) {
     const b = $(id);
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); held.add(m); if (id === 'up') tapUp(e.timeStamp); });
-    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => held.delete(m));
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (garage.riding && id === 'down') { garage.engine.horn(true); return; } held.add(m); if (id === 'up') tapUp(e.timeStamp); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { held.delete(m); if (id === 'down') garage.engine.horn(false); });
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   }
-  tapped($('fly'), () => { if (on) setFlying(!body.flying); });
+  tapped($('fly'), () => { if (!on) return; if (garage.riding) alight(); else setFlying(!body.flying); });
 
   // ---- one frame
   function aim() { camera.position.set(body.x, body.y + EYE + lag, body.z); camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0)); }
+  function driveOn(dt) {
+    const pull = stick.id !== null, full = (v) => Math.max(-1, Math.min(1, v)), dead = (v) => (Math.abs(v) < 0.14 ? 0 : full((v - Math.sign(v) * 0.14) * 1.25));
+    const throttle = full(held.has('ahead') - held.has('back') - (pull ? dead(stick.dy) : 0)), steer = full(held.has('right') + held.has('turnR') - held.has('left') - held.has('turnL') + (pull ? dead(stick.dx) : 0));
+    const was = garage.car.turn;
+    garage.drive(dt, { throttle, steer, handbrake: held.has('up') || held.has('shift') });
+    const { car } = garage;
+    // the view turns with the car, and swings back behind it a while after somebody looked around
+    yaw += car.turn - was;
+    if (performance.now() - looked > 1300 && look.id === null && (car.kmh > 3 || throttle)) {
+      const back = car.turn - Math.PI / 2 - yaw, k = 1 - Math.exp(-dt * 3.2);
+      yaw += Math.atan2(Math.sin(back), Math.cos(back)) * k;
+      pitch += (-0.16 - pitch) * k;
+    }
+    Object.assign(body, { x: car.x, y: car.y, z: car.z, vx: 0, vy: 0, vz: 0, flying: false, grounded: true });
+    $('kmh').textContent = String(Math.round(car.kmh));
+  }
   function update(dt) {
     if (!on) return;
+    if (garage.riding) {
+      if (!paused) driveOn(dt);
+      garage.follow(dt, yaw, pitch);
+      camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0));
+      return;
+    }
     if (!paused) {
       if (held.has('turnL')) yaw += 1.9 * dt;
       if (held.has('turnR')) yaw -= 1.9 * dt;
@@ -162,16 +216,19 @@ export function makeWalk({ canvas, camera, world, calm }) {
         lag *= Math.exp((-dt / n) * 13);
       }
       if (Math.abs(lag) < 0.002) lag = 0;
+      if (garage.car) { garage.car.shove(body); const c = !!garage.close(body); if (c !== near) { near = c; if (c && !touch && performance.now() - greeting > 3000) hint(`E to drive ${garage.name}`, 4); } }
       if (body.flying !== flew) showFlying();
     }
     aim();
   }
 
   return {
-    body, update, pause, resume, capture,
+    body, update, pause, resume, capture, board, alight,
+    // lets go of the mouse without opening the menu
+    unlock() { lockWanted = false; release(); garage.engine.quiet(); if (has()) document.exitPointerLock(); },
     get on() { return on; },
     get paused() { return paused; },
-    state: () => ({ x: body.x, y: body.y, z: body.z, flying: body.flying, grounded: body.grounded, yaw, pitch, paused, locked: has() }),
+    state: () => ({ x: body.x, y: body.y, z: body.z, flying: body.flying, grounded: body.grounded, yaw, pitch, paused, locked: has(), driving: garage.riding, kmh: garage.car?.kmh ?? 0 }),
     // byTouch: started with a finger. Call it inside the click, or the browser won't hand over the mouse
     prepare(byTouch) {
       touch = byTouch;
@@ -183,6 +240,7 @@ export function makeWalk({ canvas, camera, world, calm }) {
       capture();
     },
     start(x, y, z, target, flying) {
+      if (garage.riding) { garage.alight(body); setDriving(false); }
       const dx = target.x - x, dz = target.z - z;
       yaw = Math.atan2(-dx, -dz);
       pitch = Math.max(-1.2, Math.min(1.2, Math.atan2(target.y - y - EYE, Math.hypot(dx, dz))));
@@ -196,6 +254,7 @@ export function makeWalk({ canvas, camera, world, calm }) {
       greet();
     },
     stop() {
+      if (garage.riding) { garage.alight(body); setDriving(false); }
       on = paused = false;
       release();
       hint('', 0);
