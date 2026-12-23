@@ -67,7 +67,7 @@ scene.cars = garage;
 for (const f of fs.readdirSync(out)) { const n = fs.statSync(out + f).size; total += n; if (f.endsWith('.glb') && !f.startsWith('car-')) scene.bytes[f] = n; console.log(f.padEnd(18), (n / 1e6).toFixed(2), 'MB'); }
 fs.writeFileSync(out + 'scene.json', JSON.stringify(scene));
 // licences of what the page ships
-const credit = '\n\nGreen car (car-Bmw420i.glb)\n===========================\n\nChanged from "2021 BMW 430i xDrive Coupé (4-Series)" by Ddiaz Design (https://sketchfab.com/ddiaz-design), licensed under\nCC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): repainted, simplified, badges removed. The changed model is\nunder the same licence.\n';
+const credit = '\n\nGreen car (car-Bmw420i.glb)\n===========================\n\nChanged from "2021 BMW 430i xDrive Coupé (4-Series)" by Ddiaz Design (https://sketchfab.com/ddiaz-design), licensed under\nCC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): repainted, simplified, badges removed. The changed model is\nunder the same licence.\n\n\nEngine sound\n============\n\nCut from "Car Engine Loop 96kHz, 4s" by qubodup (https://opengameart.org/content/car-engine-loop-96khz-4s), licensed under\nCC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).\n';
 const text = (f) => fs.readFileSync(new URL('../node_modules/' + f, import.meta.url), 'utf8').trim();
 fs.writeFileSync(new URL('../public/licenses.txt', import.meta.url), [['three.js', 'three/LICENSE'], ['meshoptimizer', 'meshoptimizer/LICENSE.md'], ['Montserrat font', '@fontsource/montserrat/LICENSE']].map(([n, f]) => `${n}\n${'='.repeat(n.length)}\n\n${text(f)}\n`).join('\n\n') + credit);
 console.log('total', (total / 1e6).toFixed(1), 'MB');

@@ -246,7 +246,7 @@ Loose plants and barrier
 arms let them pass: see `SOFT` and `arms` in `web/build/convert.py`.
 
 Cars on the page: `web/src/cars.js` lists them (`draft: true` keeps one back), `car.js` moves them,
-`drive.js` draws them and `engine.js` makes the sound. `pack.mjs` takes the models from
+`drive.js` draws them and `engine.js` makes the sound from a recorded loop (`build/engine_loop.py`). `pack.mjs` takes the models from
 `studio/uploads/vehicles`. A car is only downloaded once somebody picks it.
 
 ## Alternative two-way workflow

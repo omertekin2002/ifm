@@ -86,7 +86,7 @@ export function makeGarage({ scene, camera, world, info, materials, load, wake }
       wake();
       return found ? 'ok' : 'room';
     },
-    board() { riding = true; room = far; inside = false; engine.wake(); engine.run(true); },
+    board() { riding = true; room = far; inside = false; engine.wake(); engine.run(true, look.spec.voice); },
     // Where somebody ends up who gets out
     alight(body) {
       riding = false;
