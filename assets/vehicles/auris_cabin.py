@@ -57,7 +57,10 @@ def write(model,**extra):
             T.append(t); N.append(normals(t,model.smooth[k]).reshape(-1,3,3))
         for t,n in getattr(model,'skin',{}).get(k,[]):
             ok = np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)>2e-9
-            T.append(t[ok]); N.append(n[ok])
+            t,n = t[ok].copy(),n[ok].copy()
+            back = ((np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])[:,None]*n).sum(2)<0).all(1)
+            t[back],n[back] = t[back][:,::-1],n[back][:,::-1]   # folded slivers along cuts
+            T.append(t); N.append(n)
         if not T: continue
         t,n = np.concatenate(T),np.concatenate(N)
         color = [((a/255+.055)/1.055)**2.4 if a>10 else a/3294.6 for a in mat['color']]
@@ -102,6 +105,7 @@ def curve(data,monotone=False):
 def grid(k,rows,flip=False,closed=False): m.surface(k,rows,flip=flip,closed_u=closed)
 def rounded(k,c,d,r,seg=3,lean=0):
     """Radiused box loft with a raked centreline."""
+    seg = 1 if max(d) < .075 else 2 if k in ('Interior', 'Trim', 'InteriorLight') else seg          # switches and buttons; cushions
     x,y,z=c
     a,b,h=np.array(d)/2
     r=min(r,a*.98,b*.98,h*.98)
@@ -129,6 +133,7 @@ def jewel(k,c,r,f,depth=.009,n=24,ratio=1):
     for dx,rr in [(-depth,1),(0,1),(.003,.95),(.006,.71),(.007,0)]:
         rows.append([(x+f*dx,y+r*rr*sin(t)*ratio,z+r*rr*cos(t)) for t in lin(0,tau,n)[:-1]])
     grid(k,rows,f>0,True)
+TICK = 1
 def cabin_details():
     # Central tunnel, shift boot and console.
     rounded('Interior',(-.16,.522,0),(.316,.174,.207),.04,2)
@@ -163,7 +168,8 @@ def cabin_details():
         jewel('PaintDark',(.464,.857,zz),.069,-1,.009,32)
         for i,a in enumerate(lin(-.77,pi+.77,28)):
             p,q=[(.454,.857+r*sin(a),zz+r*cos(a)) for r in [.051 if i%4==0 else .056,.061]]
-            m.beam('Screen' if i%4 else 'InteriorLight',p,q,.0018,.002)
+            w=.0012*np.array([-sin(a),cos(a)])
+            m.quad('Screen' if i%4 else 'InteriorLight',*[(u[0],u[1]+e*w[0],u[2]+e*w[1]) for u,e in ((p,1),(q,1),(q,-1),(p,-1))][::TICK])
         m.tube('Screen',[(.451,.857,zz),(.451,.825,zz-.039)],[.003,.0015],6)
         jewel('Metal',(.45,.857,zz),.007,-1,.004,10)
     rounded('Screen',(.48,.861,z),(.015,.069,.051),.003,1,.29)
