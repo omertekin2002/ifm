@@ -1,34 +1,34 @@
 {
  "Auris": {
-  "asset_id": 132529685858980,
+  "asset_id": 99535467850173,
   "meshes": {
-   "Auris_Chrome_1": 126063780018864,
-   "Auris_DRL_1": 122602497186881,
-   "Auris_Disc_1": 78253145701302,
-   "Auris_Glass_1": 134539963370176,
-   "Auris_InteriorLight_1": 99003337677887,
-   "Auris_Interior_1": 134637191926016,
-   "Auris_LightClear_1": 139060738727876,
-   "Auris_Metal_1": 91419080016145,
-   "Auris_PaintDark_1": 118354890981332,
-   "Auris_Paint_1": 85250458387057,
-   "Auris_Paint_2": 117015291180982,
-   "Auris_Plate_1": 71795022736009,
-   "Auris_Screen_1": 139187509014936,
-   "Auris_TailGlow_1": 116601277023646,
-   "Auris_TailLight_1": 74863978591112,
-   "Auris_Trim_1": 82093528081952
+   "Auris_Chrome_1": 114070210307338,
+   "Auris_DRL_1": 89093924083295,
+   "Auris_Disc_1": 117675563614190,
+   "Auris_Glass_1": 128989784267638,
+   "Auris_InteriorLight_1": 128762999008161,
+   "Auris_Interior_1": 97927901039208,
+   "Auris_LightClear_1": 114936184633438,
+   "Auris_Metal_1": 109288978807406,
+   "Auris_PaintDark_1": 110502385256496,
+   "Auris_Paint_1": 140367019268498,
+   "Auris_Paint_2": 105735016623033,
+   "Auris_Plate_1": 128270648961732,
+   "Auris_Screen_1": 85147410222403,
+   "Auris_TailGlow_1": 93895513821180,
+   "Auris_TailLight_1": 109206331222872,
+   "Auris_Trim_1": 105748014883570
   },
-  "sha1": "c346a1aa3e4c885376cec89346c0b8762eb0cd2d"
+  "sha1": "030e259efb5cefbb0b2faa2ede32d4884170f629"
  },
  "AurisWheel": {
-  "asset_id": 120657634552028,
+  "asset_id": 90816050910329,
   "meshes": {
-   "AurisWheel_Hub_1": 137825740293151,
-   "AurisWheel_Rim_1": 102008466892219,
-   "AurisWheel_Tire_1": 88774638346284
+   "AurisWheel_Hub_1": 101502021799915,
+   "AurisWheel_Rim_1": 104251258887244,
+   "AurisWheel_Tire_1": 120418275501816
   },
-  "sha1": "4dea1cd483f07bb5fb32eb5e9a292224b51a0856"
+  "sha1": "703388dd6cc9d9fc80e58776d5e60ab9000d2708"
  },
  "BlockA": {
   "asset_id": 113212477778899,
