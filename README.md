@@ -169,8 +169,8 @@ These steps need reference files that aren't in this repo:
 4. `gen_site.py` writes `TerrainData.luau` and `CoverData.luau`.
 5. `make web-model` packs the model for the browser, and `make collision` works
    out from it what players stand on and bump into: `FloorData/` and
-   `WallData/`, about 140,000 invisible boxes. Close Studio first on a laptop
-   with little memory: both together can use it all up.
+   `WallData/`, about 140,000 invisible boxes. It refuses to start while
+   Studio is open: both together can use up a laptop's memory.
 
 Roblox simplifies the collision shape of long meshes so much that players would
 float or sink, so the drawn meshes don't collide. `collision.mjs` walks a
