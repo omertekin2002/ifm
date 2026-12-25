@@ -7,9 +7,10 @@ for live work on the configured Linux laptop. On other machines, follow
 ## Start or join a Studio session on the laptop
 
 1. Check `git status -sb`, `free -h`, and `systemctl --user is-active ifm-studio`.
-   The laptop has limited RAM. Run one heavy job at a time. Agents share one
-   virtual desktop, Studio session, and working place. Coordinate before
-   editing, playtesting, or using the pointer.
+   The laptop has limited RAM. Start heavy jobs through `tools/heavy.sh`
+   (`make collision` does): it runs one at a time and waits for memory.
+   Agents share one virtual desktop, Studio session, and working place.
+   Coordinate before editing, playtesting, or using the pointer.
 2. Call `list_roblox_studios` on T3's **roblox-studio** MCP server. Reuse an
    existing IFM session. If Studio is closed, run `ifm-studio` once. The
    launcher starts a user service and returns before the editor is ready.
@@ -91,6 +92,23 @@ edits. GitHub changes sync only after they reach that checkout.
   the private VPN once Wine exits. Expect `systemctl --user is-active ifm-studio`
   to report inactive and Vinegar to disappear from `flatpak ps`.
   Check `git status --short` before handing off.
+
+## Use less memory and compute
+
+- **Heavy jobs** — `tools/heavy.sh --need MB COMMAND` holds a lock that all
+  agents share. Exit code 75 means nothing was run: free memory or try later,
+  don't loop around it.
+- **Studio** — Save the place, then start `tools/studio-guard.sh` (see its
+  first lines) before a playtest. It closes Studio before the kernel starts
+  killing programs, and unsaved changes are lost when it does. Restart Studio
+  between a world rebuild and a playtest.
+- **World builds** — Rebuild only what changed:
+  `build({ only = { Piaz = true } })` takes about 10 s, the whole world over
+  100 s. Start full builds with `task.spawn` and wait for a printed line in the
+  Studio log, because `execute_luau` is cut off after 280 s.
+- **Subagents** — At most four with a browser open, and at most three that
+  model. Ten browser agents at once had to be stopped on 2026-12-22.
+- **Scratch files** — Use `~/.cache`, not `/tmp`, which is kept in RAM.
 
 ## Troubleshooting on the laptop
 

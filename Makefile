@@ -38,8 +38,8 @@ web-model:
 
 # Invisible floors and walls for Roblox, from the packed model, then compared with what is drawn.
 collision:
-	node --max-old-space-size=2200 tools/campus/collision.mjs
-	node tools/campus/collision.test.mjs
+	tools/heavy.sh --need 1200 --without-studio node --max-old-space-size=2200 tools/campus/collision.mjs
+	tools/heavy.sh --need 600 node tools/campus/collision.test.mjs
 
 web-deploy: web
 	sh web/build/deploy.sh
