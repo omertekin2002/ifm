@@ -55,10 +55,10 @@ for (const s of solids) {
 log(n, 'surface hits');
 
 // ---- 2. floors: upward faces with room for the head above. A cell may have several (plaza, garage below, bridges)
-const start = new Uint32Array(NX * NZ + 1);
+let start = new Uint32Array(NX * NZ + 1);
 for (let i = 0; i < n; i++) start[hc[i] + 1]++;
 for (let i = 0; i < NX * NZ; i++) start[i + 1] += start[i];
-const order = new Uint32Array(n), fill = start.slice(0, -1);
+let order = new Uint32Array(n), fill = start.slice(0, -1);
 for (let i = 0; i < n; i++) order[fill[hc[i]]++] = i;
 const first = new Uint32Array(NX * NZ + 1);
 let fcap = NX * NZ * 1.6 | 0, floors = 0, fy = new Float32Array(fcap), fc = new Int32Array(fcap), bare = new Uint8Array(fcap), lid = new Uint8Array(NX * NZ);
@@ -84,7 +84,7 @@ for (let c = 0; c < NX * NZ; c++) {
   }
 }
 first[NX * NZ] = floors;
-hc = hy = hu = null;
+hc = hy = hu = start = order = fill = null;
 log(floors, 'places to stand');
 
 // closed: under a lid that goes on for at least 1.5 m around, so that kerbs and thin slabs don't count
@@ -117,19 +117,38 @@ const near = flood(() => true);
 log(near.reduce((a, b) => a + b, 0), 'near enough to matter');
 
 // ---- 3. what stands in the way: outlines of steep faces between step and head height, in 12.5 cm cells, one layer per floor of a cell
-const layerOf = (f) => Math.min(3, f - first[fc[f]]), blocks = new Map();
-const block = (l, bi, bk, make) => { const key = (l * 64 + bk) * 128 + bi; let q = blocks.get(key); if (!q && make) blocks.set(key, (q = { l, bi, bk, top: new Int16Array(B * B).fill(-32000), foot: new Int16Array(B * B).fill(32000), over: new Int16Array(B * B).fill(32000), high: new Int16Array(B * B).fill(-32000) })); return q; };
-// Heights in centimetres, to save memory. Top of an obstacle. One that something hangs over too closely to be jumped (the next panel of a wall) counts up to the top of that
-const topAt = (l, a, b) => { const q = block(l, Math.floor(a / B), Math.floor(b / B)); if (!q) return -999; const i = (b & (B - 1)) * B + (a & (B - 1)), t = q.top[i] / 100; return q.top[i] === -32000 ? -999 : q.over[i] / 100 < t + HEAD ? Math.max(t, q.high[i] / 100) : t; };
+const layerOf = (f) => Math.min(3, f - first[fc[f]]), blocks = [], made = new Uint8Array(4 * 64 * 128);
+// Walls are thin lines, so only the 2 m squares (16 x 16 cells) that hold one take memory: `square` finds them, `store` keeps them 1024 at a time.
+// Per cell, in centimetres: top of the obstacle, floor it stands on, bottom and top of what hangs over it
+const Q = 16, QX = (NX * SUB) / Q, QZ = (NZ * SUB) / Q, FRESH = 1024 * Q * Q * 4, square = new Int32Array(4 * QX * QZ).fill(-1), store = [];
+let squares = 0;
+function addSquare(at) {
+  if (squares % 1024 === 0) { const a = new Int16Array(FRESH); for (let i = 0; i < FRESH; i += 4) { a[i] = a[i + 3] = -32000; a[i + 1] = a[i + 2] = 32000; } store.push(a); }
+  return (square[at] = squares++);
+}
+// Top of an obstacle. One that something hangs over too closely to be jumped (the next panel of a wall) counts up to the top of that
+const height = (q, i) => { if (q[i] === -32000) return -999; const t = q[i] / 100; return q[i + 2] / 100 < t + HEAD ? Math.max(t, q[i + 3] / 100) : t; };
+function topAt(l, a, b) {
+  if (a < 0 || b < 0 || a >= NX * SUB || b >= NZ * SUB) return -999;
+  const n = square[(l * QZ + (b >> 4)) * QX + (a >> 4)];
+  return n < 0 ? -999 : height(store[n >> 10], ((((n & 1023) << 4) | (b & 15)) << 4 | (a & 15)) << 2);
+}
+// Lowest and highest floor that matters in the 3 x 3 cells around a cell: most of a facade is far above both and is dismissed at once
+const under = new Float32Array(NX * NZ).fill(1e9), above = new Float32Array(NX * NZ).fill(-1e9);
+for (let f = 0; f < floors; f++) { if (!near[f]) continue; for (let k = -1; k <= 1; k++) for (let i = -1; i <= 1; i++) { const c = fc[f] + k * NX + i; if (fy[f] < under[c]) under[c] = fy[f]; if (fy[f] > above[c]) above[c] = fy[f]; } }
 function mark(x, z, lo, hi) {
   const a = Math.floor((x - X0) / F), b = Math.floor((z - Z0) / F), ci = Math.floor(a / SUB), ck = Math.floor(b / SUB);
   if (ci < 2 || ck < 2 || ci >= NX - 2 || ck >= NZ - 2) return;
+  const here = ck * NX + ci; if (lo > above[here] + JUMP + HEAD || hi < under[here] + STEP) return;
   for (let k = ck - 1; k <= ck + 1; k++) for (let i = ci - 1; i <= ci + 1; i++) { const c = k * NX + i; for (let f = first[c]; f < first[c + 1]; f++) {
     if (!near[f] || lo > fy[f] + JUMP + HEAD || hi < fy[f] + STEP) continue;
-    const q = block(layerOf(f), a >> 8, b >> 8, true), at = (b & (B - 1)) * B + (a & (B - 1));
-    if (lo > fy[f] + HEAD) { q.over[at] = Math.min(q.over[at], lo * 100); q.high[at] = Math.max(q.high[at], hi * 100); continue; }
-    q.foot[at] = Math.min(q.foot[at], fy[f] * 100);
-    q.top[at] = Math.max(q.top[at], hi * 100);
+    const l = layerOf(f), key = (l * 64 + (b >> 8)) * 128 + (a >> 8), s = (l * QZ + (b >> 4)) * QX + (a >> 4);
+    if (!made[key]) { made[key] = 1; blocks.push({ l, bi: a >> 8, bk: b >> 8 }); }
+    let n = square[s]; if (n < 0) n = addSquare(s);
+    const q = store[n >> 10], at = ((((n & 1023) << 4) | (b & 15)) << 4 | (a & 15)) << 2;
+    if (lo > fy[f] + HEAD) { q[at + 2] = Math.min(q[at + 2], lo * 100); q[at + 3] = Math.max(q[at + 3], hi * 100); continue; }
+    q[at + 1] = Math.min(q[at + 1], fy[f] * 100);
+    q[at] = Math.max(q[at], hi * 100);
   } }
 }
 for (const s of solids) {
@@ -149,7 +168,7 @@ for (const s of solids) {
     } else for (let i = 0; i <= u; i++) for (let j = 0; j <= u - i; j++) { const a = i / u, b = j / u, g = 1 - a - b, y = T[1] * a + T[4] * b + T[7] * g; mark(T[0] * a + T[3] * b + T[6] * g, T[2] * a + T[5] * b + T[8] * g, y - 0.35, y + 0.35); }
   }
 }
-log(blocks.size, 'wall blocks');
+log(blocks.length, 'wall blocks,', squares, 'squares');
 
 // ---- 4. where people really get to
 for (let f = 0; f < floors; f++) if (shutOff[f]) { const e = fc[f], i = e % NX, k = (e - i) / NX; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let q = e + b * NX + a, g = first[q]; g < first[q + 1]; g++) if (!shutOff[g] && near[g] && Math.abs(fy[g] - fy[f]) < 1.2) for (let s = 0; s < SUB; s++) mark(X0 + (i + 0.5 + a * 0.3 + (b ? (s + 0.5) / SUB - 0.5 : 0)) * C, Z0 + (k + 0.5 + b * 0.3 + (a ? (s + 0.5) / SUB - 0.5 : 0)) * C, fy[g], fy[g] + 3); }
@@ -167,8 +186,16 @@ if (process.env.MAP) {                                                    // MAP
   if (process.env.MAP_ONLY) process.exit(0);
 }
 // floors go on a little under walls and past edges, so that nobody finds a gap
-const kept = new Uint8Array(floors);
-for (let f = 0; f < floors; f++) if (reached[f]) { const c = fc[f]; for (let k = -5; k <= 5; k++) for (let i = -5; i <= 5; i++) { const e = c + k * NX + i; if (e < 0 || e >= NX * NZ) continue; for (let g = first[e]; g < first[e + 1]; g++) if (Math.abs(fy[g] - fy[f]) < 0.6) kept[g] = 1; } }
+const kept = reached.slice();
+{
+  // only floors that aren't reached themselves but have a reached cell within 5 cells need a search, and it ends at the first match
+  const N = NX * NZ, on = new Uint8Array(N), row = new Uint8Array(N), close = new Uint8Array(N);
+  for (let f = 0; f < floors; f++) if (reached[f]) on[fc[f]] = 1;
+  for (let c = 0; c < N; c++) if (on[c]) for (let e = Math.max(0, c - 5); e <= c + 5 && e < N; e++) row[e] = 1;
+  for (let c = 0; c < N; c++) if (row[c]) for (let k = -5; k <= 5; k++) { const e = c + k * NX; if (e >= 0 && e < N) close[e] = 1; }
+  const beside = (g) => { for (let k = -5; k <= 5; k++) for (let i = -5; i <= 5; i++) { const e = fc[g] + k * NX + i; if (e < 0 || e >= N || !on[e]) continue; for (let f = first[e]; f < first[e + 1]; f++) if (reached[f] && Math.abs(fy[g] - fy[f]) < 0.6) return 1; } return 0; };
+  for (let g = 0; g < floors; g++) if (!reached[g] && close[fc[g]]) kept[g] = beside(g);
+}
 
 // ---- 5. walls: outlines of the blocked cells next to reached floor, straightened, as upright boxes
 const walls = [], slits = [], pad = 6, S = B + pad * 2, DISC = [];
@@ -181,10 +208,14 @@ function openAt(foot, a, b, l, top) {
   for (let f = first[c]; f < first[c + 1]; f++) { if (!reached[f]) continue; const d = Math.abs(fy[f] - foot); if (d < 1.3 && (best === null || d < Math.abs(fy[best] - foot))) best = f; if (layerOf(f) === l && top > fy[f] + STEP) same = f; }
   return best ?? same;
 }
-for (const q of blocks.values()) {
+for (const q of blocks) {
   const m = new Uint8Array(S * S), tops = new Float32Array(S * S).fill(-999), feet = new Float32Array(S * S).fill(999), A = q.bi * B - pad, D = q.bk * B - pad;
   let any = false;
-  for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const h = topAt(q.l, A + a, D + b); if (h > -900) { m[b * S + a] = 1; tops[b * S + a] = h; feet[b * S + a] = block(q.l, Math.floor((A + a) / B), Math.floor((D + b) / B)).foot[((D + b) & (B - 1)) * B + ((A + a) & (B - 1))] / 100; any = true; } }
+  for (let k = Math.max(0, D >> 4), k1 = Math.min(QZ - 1, (D + S - 1) >> 4); k <= k1; k++) for (let i = Math.max(0, A >> 4), i1 = Math.min(QX - 1, (A + S - 1) >> 4); i <= i1; i++) {
+    const n = square[(q.l * QZ + k) * QX + i]; if (n < 0) continue;
+    const cells = store[n >> 10], from = (n & 1023) << 10;
+    for (let e = 0; e < Q * Q; e++) { const a = i * Q + (e & 15) - A, b = k * Q + (e >> 4) - D; if (a < 0 || b < 0 || a >= S || b >= S) continue; const h = height(cells, from + e * 4); if (h > -900) { m[b * S + a] = 1; tops[b * S + a] = h; feet[b * S + a] = cells[from + e * 4 + 1] / 100; any = true; } }
+  }
   if (!any) continue;
   // close gaps nobody fits through (balusters, louvres): grow by 2 cells, shrink again
   const close = (m) => {
