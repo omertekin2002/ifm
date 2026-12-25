@@ -28,9 +28,13 @@ studio-diff:
 web: web-model
 	cd web && npm run build
 
+# Each step is skipped if nothing it reads or wrote has changed. FORCE=1 runs them all.
+WEB_CACHE ?= $(HOME)/.cache/ifm-dem
 web-model:
-	$(WEB_PYTHON) -I web/build/convert.py
-	cd web && npm ci --no-fund --no-audit && npm run pack
+	tools/if-changed.sh npm web/package.json web/package-lock.json --out web/node_modules/.package-lock.json -- npm --prefix web ci --no-fund --no-audit
+	tools/if-changed.sh convert web/build/convert.py tools/campus/looks.py tools/campus/floor_surface.py tools/campus/ramps.json assets/looks.json assets/tree-manifest.json \
+		studio/uploads/models studio/uploads/trees/Trees.glb studio/uploads/trees/v2 $(WEB_CACHE)/terrain-built.json $(WEB_CACHE)/wide/cover.json --out web/.raw -- $(WEB_PYTHON) -I web/build/convert.py $(WEB_CACHE)
+	tools/if-changed.sh pack web/.raw web/build/pack.mjs web/src/cars.js web/package-lock.json studio/uploads/vehicles --out web/public/model web/public/licenses.txt -- npm --prefix web run pack
 
 # Invisible floors and walls for Roblox, from the packed model, then compared with what is drawn.
 collision:

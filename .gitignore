@@ -22,6 +22,7 @@ __pycache__/
 # Web page: generated files
 node_modules/
 /web/.raw/
+/web/.stamps/
 /web/public/model/
 /web/dist/
 /web/.test-logs/
