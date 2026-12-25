@@ -24,3 +24,4 @@ node_modules/
 /web/.raw/
 /web/public/model/
 /web/dist/
+/web/.test-logs/

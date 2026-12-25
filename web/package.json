@@ -5,7 +5,8 @@
   "scripts": {
     "pack": "node build/pack.mjs",
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build"
+    "build": "vite build",
+    "test": "node build/test-all.mjs"
   },
   "dependencies": {
     "three": "0.188.0"
