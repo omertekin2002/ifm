@@ -12,7 +12,7 @@ from kit import *
 from site_levels import RING, ring_level
 from shapely.geometry import LineString, MultiLineString, Polygon, Point, box
 from shapely.ops import unary_union, linemerge, substring
-from shapely import prepare
+from shapely import prepare, distance, box as bounds
 from shapely.strtree import STRtree
 from scipy.interpolate import PchipInterpolator
 import scipy.ndimage as ndi
@@ -235,7 +235,7 @@ class Zone:
             q = Point(x, z); W = Y = 0.0
             for g, f in s.rules:                                     # a wall separates the levels here
                 if g.contains(q): v = s.memo[k] = f(x, z); return v
-            for i in s.tree.query(q.buffer(.5)):
+            for i in s.tree.query(bounds(x - .5, z - .5, x + .5, z + .5)):
                 a, f = s.pieces[i]; w = max(0, .5 - a.distance(q)) ** 2
                 if w: W += w; Y += w * f(x, z)
             if not W: Y, W = s.pieces[int(s.tree.nearest(q))][1](x, z), 1.0
@@ -440,7 +440,7 @@ MEADOW = unary_union([MPATH.line.buffer(1.9), PARKING, LineString([(202.6, 170),
 _edges = [(RINGWAY.difference(ringstrip(lambda p, w: -9, lambda p, w: 40, NEVIA[0] - 1, NEVIA[1] + 1)), None, OUTW)] + [(MOTORWAY, main_level, 1.5)] + [(p.area(), None, 1.3) for k, p in SLIP.items()] + [(CORNERA, None, 1.6), (DIAGN.area().union(DIAGS.area()), far_.level, 1.4), (LOOP.area().intersection(Polygon([(-120, -420), (104.4, -420), (104.4, -200), (-120, -200)])), None, 1.5), (PALE.area().difference(PASS.buffer(1)), PALE.ylevel, 1), (_ya, dn_.level, .4), (YARDL, _yl, .4), (NOSE, None, 1), (unary_union([g for g, _ in TAPER.values()]), None, 1.4), (EYARD, eyard, .5), (unary_union([EN.area(), ES.area(), ED.area()]), far_.level, .4), *([(RAMP.area(.3).intersection(box(-540, 40, -480, 145)), lambda x, z: RAMP.ylevel(x, z) + .5, .1)] if OPEN else []), (SIDE.area().union(SIDEH), far_.level, 1.2),
           (EB1.area().intersection(box(150, 160, 260, 217)), None, 1.6), (EB2.area().intersection(box(196, 160, 300, 217)), EB2.ylevel, 1.4), (box(-193, 206, -173.8, 237.6), wb_level, .1), (PLAZAW, wb_level, .1), (WALLFOOT.buffer(.1), lambda x, z: lowroad(x), 0),
           (box(-193, 286.2, -173.8, 306), lambda x, z: WBY(z), .1), (clipz(EB1.area().union(EB2.area()), ZB["E"][1], 300), far_.level, 2), (far_.area.intersection(box(-260, 296, -20, 372)), far_.level, 2.3), (far_.area.intersection(box(60, 296, 262, 372)), far_.level, 2.3), (PARKING, lambda x, z: -22.4, 0), (MPATH.line.buffer(1.9), MPATH.ylevel, 0)]
-_edges = [(a, f or top_.level, r) for a, f, r in _edges]; [prepare(a) for a, _, _ in _edges]; _vm = {}
+_edges = [(a, f or top_.level, r) for a, f, r in _edges]; [prepare(a) for a, _, _ in _edges]; _areas = np.array([a for a, _, _ in _edges]); _vm = {}
 
 
 FRONTS = []
@@ -464,13 +464,13 @@ def verge(x, z):
     """Ground beside the roads: level with their edges, running out into the terrain."""
     k = (round(x, 2), round(z, 2)); v = _vm.get(k)
     if v is None:
-        q = Point(x, z); W = 1 / 9 ** 3; Y = W * (terrain(x, z) + .1)
-        for a, f, r in _edges:
-            d = a.distance(q) - r
+        q = Point(x, z); t = terrain(x, z) + .1; W = 1 / 9 ** 3; Y = W * t; near = 1e9
+        for (a, f, r), d in zip(_edges, distance(_areas, q).tolist()):
+            d -= r; near = min(near, d)
             if d > 45: continue
             d = max(d, .15); w = 1 / d ** 3
             if w > 2e-5: W += w; c = q if d < .2 else a.exterior.interpolate(a.exterior.project(q)) if a.geom_type == "Polygon" else q; Y += w * (f(c.x, c.y) + .02)
-        v = Y / W; t = terrain(x, z) + .1; near = min((a.distance(q) - r for a, _, r in _edges), default=9)
+        v = Y / W
         v = max(v, t) if near > 1.5 else v
         for l, f, g, reach in WINGS:
             if g.distance(q) < .3 and (d := l.distance(q)) < reach: c = l.interpolate(l.project(q)); v = lerp(f(c.x, c.y), v, smooth(d / reach))
