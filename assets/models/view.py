@@ -5,7 +5,9 @@
   $P assets/models/view.py OUT.png --models all --shot sw-west-10                                   same camera as that photo, side by side
 Options: --size 1280x800  --exclude A,B  --dir DIR (models folder)  --sun AZ,EL (compass azimuth, elevation; default 215,38)
          --adjust dx,dy,dz,dheading,dpitch  (correct a Street View camera)  --overlay (blend photo and model instead of side by side)
-Several cameras give OUT-1.png, OUT-2.png ...  Back faces are culled, as in Roblox: holes mean wrong winding.
+         --sheet (all cameras on one numbered picture, OUT.png, at most 1568 px a side: six cameras cost an agent about 40 % of the tokens;
+         --sheet 2400 for another limit)  --keep (with --sheet: the full-size pictures too)
+Several cameras give OUT-1.png, OUT-2.png ...  Give all cameras in one call: starting the browser and loading the models is most of the work.  Back faces are culled, as in Roblox: holes mean wrong winding.
 """
 import argparse, fcntl, functools, glob, http.server, json, os, re, sys, threading
 HOME = os.path.expanduser("~"); G = HOME + "/.cache/ifm-gmaps"; REF = HOME + "/Pictures/ifc-reference/gmaps-2026-12-22/shots"
@@ -54,10 +56,27 @@ window.shoot=i=>{ const c=J.cams[i]; cam.fov=c.fov; cam.position.set(...c.pos); 
 window.ready=true;
 </script>"""
 
+def sheet(files, out, limit):
+    """All pictures on one, numbered, in the grid that shows them largest."""
+    from PIL import Image, ImageDraw, ImageFont
+    P = [Image.open(f).convert("RGB") for f in files]; w, h = P[0].size; gap = 6
+    fit = lambda n: min((limit - gap * (n - 1)) / (n * w), (limit - gap * (-(-len(P) // n) - 1)) / (-(-len(P) // n) * h), 1)
+    n = max(range(1, len(P) + 1), key=fit); k = fit(n); tw, th = int(w * k), int(h * k); rows = -(-len(P) // n)
+    S = Image.new("RGB", (n * tw + gap * (n - 1), rows * th + gap * (rows - 1)), "white"); d = ImageDraw.Draw(S); font = ImageFont.load_default(22)
+    for i, p in enumerate(P):
+        x, y = i % n * (tw + gap), i // n * (th + gap); S.paste(p.resize((tw, th), Image.LANCZOS), (x, y))
+        if len(P) > 1: d.rectangle((x, y, x + 34, y + 30), fill="black"); d.text((x + 17, y + 15), str(i + 1), fill="white", font=font, anchor="mm")
+    S.save(out); return S.size
+
+
 def main():
     a = argparse.ArgumentParser(usage=__doc__); a.add_argument("out"); a.add_argument("--models", default="all"); a.add_argument("--exclude", default=""); a.add_argument("--dir", action="append")
     a.add_argument("--cam", action="append", default=[]); a.add_argument("--shot", action="append", default=[]); a.add_argument("--size", default="1280x800"); a.add_argument("--sun", default="215,38"); a.add_argument("--adjust", default="0,0,0,0,0"); a.add_argument("--overlay", action="store_true"); a.add_argument("--noground", action="store_true")
-    o = a.parse_args(); w, h = map(int, o.size.split("x")); dirs = o.dir or [ROOT + "/studio/uploads/models"]
+    a.add_argument("--sheet", type=int, nargs="?", const=1568); a.add_argument("--keep", action="store_true")
+    argv = sys.argv[1:]                                                 # "--cam -640,2,8,..." starts with a minus, which argparse takes for an option
+    for i in range(len(argv) - 1, 0, -1):
+        if argv[i - 1] in ("--cam", "--adjust", "--sun") and re.match(r"-[\d.]", argv[i]): argv[i - 1:i + 1] = [argv[i - 1] + "=" + argv[i]]
+    o = a.parse_args(argv); w, h = map(int, o.size.split("x")); dirs = o.dir or [ROOT + "/studio/uploads/models"]
     files = {}
     for d in dirs:
         for g in sorted(glob.glob(d + "/*.glb")): files[os.path.basename(g)[:-4]] = g
@@ -98,12 +117,18 @@ def main():
         b = p.chromium.launch(executable_path=exe, headless=True, args=["--headless=new", "--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist"]); g = b.new_page(viewport=dict(width=w, height=h))
         g.on("pageerror", lambda e: print("page error:", e)); g.on("console", lambda m: print("console:", m.text) if m.type == "error" and "404" not in m.text else None)
         g.goto(f"http://127.0.0.1:{srv.server_port}/"); g.wait_for_function("window.ready", timeout=90000)
+        done = []
         for i, ph in enumerate(photos):
             n = g.evaluate(f"shoot({i})"); f = o.out if len(cams) == 1 else o.out.replace(".png", f"-{i + 1}.png"); g.screenshot(path=f)
             if ph:
                 A, B = Image.open(ph).convert("RGB").resize((w, h)), Image.open(f).convert("RGB")
                 if o.overlay: Image.blend(A, B, .5).save(f)
                 else: S = Image.new("RGB", (2 * w, h)); S.paste(A, (0, 0)); S.paste(B, (w, 0)); S.save(f)
-            print(f, n, "triangles drawn")
+            done.append(f); print(f"{i + 1}:" if o.sheet and not o.keep else f, n, "triangles drawn")
         b.close()
+    if o.sheet:
+        print(o.out, "%d x %d, %d cameras" % (*sheet(done, o.out, o.sheet), len(done)))
+        if not o.keep:
+            for f in done:
+                if f != o.out: os.remove(f)
 if __name__ == "__main__": main()
