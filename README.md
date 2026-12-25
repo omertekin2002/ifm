@@ -228,7 +228,7 @@ terrain, and `web/build/pack.mjs` compresses them for the browser.
 
 | Command | What it does |
 | --- | --- |
-| `make web` | Converts, packs and builds the page into `web/dist` |
+| `make web` | Converts, packs and builds the page into `web/dist`. Steps whose files haven't changed are skipped; `FORCE=1` runs all |
 | `make web-deploy` | The same, then publishes it by replacing the `gh-pages` branch |
 | `cd web && npm test` | Runs all the tests below. `npm test walk drive` runs some of them. Complete output stays in `web/.test-logs`, so read that instead of running a test again |
 | `cd web && node build/shoot.mjs OUT_DIR` | Opens the built page in Chromium, photographs every view and measures speed. `--phone` emulates a phone |
